@@ -54,4 +54,17 @@ final class AddFoodUITests: XCTestCase {
         screen.see("Добавь ключ Gemini в настройках")
         XCTAssertEqual(screen.app.textFields["Что ты съел"].value as? String, "рис")
     }
+
+    /// Два касания: блюдо в «Недавнем» и «Записать».
+    func testRecentFoodTakesTwoTaps() {
+        let screen = Screen(self, demo: "day")
+        let recent = screen.app.buttons
+            .matching(
+                NSPredicate(format: "label BEGINSWITH 'Рис, 210' AND NOT label CONTAINS 'белок'")
+            )
+            .firstMatch
+        screen.tap(recent)
+        screen.tap(screen.app.buttons["Записать"])
+        screen.see("Калории: 1900 из 2600")
+    }
 }
