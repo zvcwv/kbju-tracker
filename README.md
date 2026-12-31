@@ -74,23 +74,18 @@ Version 1 is free to run and has no server:
 ## How it works
 
 ```mermaid
-flowchart LR
-  Photo[Meal photo] --> V[Gemini]
-  Label[Label photo] --> V
-  Text[Text] --> V
-  Barcode[Barcode] --> R{Food resolver}
-  V -->|dishes and grams| R
-  V -->|label numbers| C
-  R -->|1. eaten before| H[(Your history)]
-  R -->|2. barcode| O[(Open Food Facts)]
-  R -->|3. nothing found| E[Model estimate]
-  H --> C[You confirm or edit]
+flowchart TD
+  P[Meal photo or text] -->|Gemini: dishes and grams| R{Where are the numbers from?}
+  B[Barcode] --> R
+  R -->|eaten before| H[(Your history)]
+  R -->|barcode| O[(Open Food Facts)]
+  R -->|nothing found| E[Model estimate]
+  L[Label photo] -->|Gemini: label numbers| C
+  H --> C[You check and confirm]
   O --> C
   E --> C
-  Manual[Manual entry] --> C
+  M[Manual entry] --> C
   C --> D[(Diary on iPhone)]
-  D --> Rings[Rings and totals]
-  C -.->|remembers corrections| H
 ```
 
 ### The model identifies food, code does the maths
