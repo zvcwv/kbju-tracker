@@ -2,10 +2,14 @@ import KBJUCore
 import SwiftUI
 
 struct TodayView: View {
+    private let dependencies: Dependencies
     @State private var store: TodayStore
+    @State private var start: AddStart?
+    @State private var isMenuOpen = false
     @Environment(\.scenePhase) private var scenePhase
 
     init(_ dependencies: Dependencies) {
+        self.dependencies = dependencies
         _store = State(
             initialValue: TodayStore(
                 diary: dependencies.diary, history: dependencies.history,
@@ -19,7 +23,15 @@ struct TodayView: View {
                 ProgressView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             case .loaded(let summary):
-                TodayContent(summary: summary, center: store.center, tapRing: store.tapRing)
+                TodayContent(
+                    summary: summary, center: store.center,
+                    tapRing: store.tapRing, open: { start = $0 }
+                )
+                .overlay { menuBackdrop }
+                .overlay(alignment: .bottomTrailing) {
+                    AddMenu(isOpen: $isMenuOpen) { start = $0 }
+                        .padding(Theme.spacing)
+                }
             case .failed(let message):
                 ContentUnavailableView {
                     Label("Не удалось прочитать день", systemImage: "exclamationmark.triangle")
@@ -41,13 +53,28 @@ struct TodayView: View {
             // Полночь при открытом приложении. Уведомление приходит не в главном потоке.
             Task { @MainActor in store.load() }
         }
+        .sheet(item: $start, onDismiss: store.load) { start in
+            AddFoodView(start, dependencies, delete: store.delete)
+        }
     }
+
+    /// Под раскрытым меню экран бледнеет, касание мимо закрывает меню.
+    @ViewBuilder private var menuBackdrop: some View {
+        if isMenuOpen {
+            Theme.background.opacity(0.8)
+                .ignoresSafeArea()
+                .onTapGesture { withAnimation(Motion.snappy) { isMenuOpen = false } }
+                .accessibilityHidden(true)
+        }
+    }
+
 }
 
 private struct TodayContent: View {
     let summary: DaySummary
     let center: RingCenter
     let tapRing: () -> Void
+    let open: (AddStart) -> Void
 
     var body: some View {
         ScrollView {
@@ -61,7 +88,9 @@ private struct TodayContent: View {
                 }
             }
             .padding(.horizontal, Theme.spacing)
-            .padding(.vertical, 8)
+            .padding(.top, 8)
+            // Последняя запись не должна прятаться под кнопкой «+».
+            .padding(.bottom, 60 + 2 * Theme.spacing)
         }
     }
 
@@ -148,10 +177,9 @@ private struct TodayContent: View {
             KineticText("Что было на завтрак?")
                 .font(.system(.title2, design: .rounded, weight: .bold))
                 .foregroundStyle(Theme.ink)
-            // Временный текст: кнопка «+» появится в фазе 4.
-            Text("Добавление еды появится в следующем обновлении")
-                .font(.subheadline)
-                .foregroundStyle(Theme.inkSoft)
+            Button("Сфотографировать", systemImage: "camera") { open(.photo) }
+                .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.capsule)
         }
         .multilineTextAlignment(.center)
         .padding(.vertical, 24)
