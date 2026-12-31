@@ -17,4 +17,11 @@ public protocol DiaryStore {
     /// Взвешивания по порядку дней, границы входят.
     func weights(from: DayKey, to: DayKey) throws -> [WeightRecord]
     func goalAdvice() throws -> GoalAdvice
+    func makeBackup(appVersion: String) throws -> Backup
+    /// Что изменит импорт. Дневник не меняется.
+    func previewImport(_ backup: Backup) throws -> BackupMerge
+    @discardableResult
+    func importBackup(_ backup: Backup) throws -> BackupMerge
+    /// Весь дневник таблицей, без удалённых записей.
+    func exportCSV() throws -> String
 }

@@ -5,9 +5,10 @@ import SwiftData
 /// Дневник в SwiftData. Правила записи живут в `EntryRecord`, тут только чтение и сохранение.
 @MainActor
 final class LocalDiaryStore: DiaryStore {
-    private let context: ModelContext
-    private let now: () -> Date
-    private let timeZone: () -> TimeZone
+    // Не private: бэкап лежит в отдельном файле.
+    let context: ModelContext
+    let now: () -> Date
+    let timeZone: () -> TimeZone
 
     init(
         container: ModelContainer, now: @escaping () -> Date, timeZone: @escaping () -> TimeZone
@@ -144,7 +145,7 @@ final class LocalDiaryStore: DiaryStore {
     }
 
     /// Всё или ничего: сбой сохранения откатывает изменения в памяти.
-    private func commit(_ changes: () throws -> Void) throws {
+    func commit(_ changes: () throws -> Void) throws {
         do {
             try changes()
             try context.save()
