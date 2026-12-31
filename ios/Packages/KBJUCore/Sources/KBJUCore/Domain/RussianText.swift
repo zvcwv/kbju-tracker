@@ -40,9 +40,13 @@ extension Decimal {
 
 extension DayKey {
     /// «четверг, 31 декабря»
-    public var longTitle: String {
-        var calendar = Calendar.gregorian(.gmt)
-        calendar.locale = russian
+    public var longTitle: String { text("EEEE, d MMMM") }
+
+    /// «31 декабря 2026»
+    public var titleWithYear: String { text("d MMMM y") }
+
+    private func text(_ format: String) -> String {
+        let calendar = Calendar.gregorian(.gmt)
         guard
             let date = calendar.date(
                 from: DateComponents(year: year, month: month.number, day: day))
@@ -51,7 +55,7 @@ extension DayKey {
         formatter.locale = russian
         formatter.calendar = calendar
         formatter.timeZone = .gmt
-        formatter.dateFormat = "EEEE, d MMMM"
+        formatter.dateFormat = format
         return formatter.string(from: date)
     }
 

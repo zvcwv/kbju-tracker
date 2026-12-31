@@ -124,7 +124,7 @@ struct BackupStoreTests {
 
         let csv = try store.exportCSV()
 
-        #expect(csv.contains("2026-12-31,12:30,Обед,Рис,200,260,6,2,56,С этикетки"))
+        #expect(csv.contains("2026-12-31,12:30,Обед,Рис,200,г,260,6,2,56,С этикетки"))
         #expect(!csv.contains("777"))
     }
 

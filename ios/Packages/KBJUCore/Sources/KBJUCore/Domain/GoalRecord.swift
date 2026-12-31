@@ -19,9 +19,10 @@ public struct GoalRecord: Codable, Sendable, Equatable, Identifiable {
         self.updatedAt = updatedAt
     }
 
-    /// Ккал и белок больше нуля: на них делят кольца.
+    /// Ккал и белок больше нуля: на них делят кольца. Сверху предел от опечаток.
     public static func isValid(_ target: Nutrition) -> Bool {
-        target.isValid && target.kcal > 0 && target.proteinG > 0
+        target.isValid && target.kcal > 0 && target.proteinG > 0 && target.kcal <= 20_000
+            && [target.proteinG, target.carbsG, target.fatG].allSatisfy { $0 <= 5_000 }
     }
 }
 

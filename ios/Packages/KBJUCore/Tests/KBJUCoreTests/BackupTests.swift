@@ -250,3 +250,22 @@ struct BackupMergeTests {
         #expect(plan.foods.unchanged == 1)
     }
 }
+
+struct BackupPreviewTests {
+    @Test func previewCountsEverySection() {
+        let backup = sampleBackup()
+        var current = Backup.empty(exportedAt: backup.exportedAt)
+        current.entries = [backup.entries[0]]
+        current.entries[0].updatedAt -= 10
+
+        let sections = BackupMerge(current: current, incoming: backup).sections
+
+        #expect(sections.first?.title == "Записи")
+        #expect(sections.first?.text == "добавится 1, обновится 1")
+        #expect(sections.count == 6)
+        #expect(
+            BackupMerge(current: backup, incoming: backup).sections.first?.text == "без изменений 2"
+        )
+        #expect(BackupMerge(current: backup, incoming: current).sections.count == 1)
+    }
+}

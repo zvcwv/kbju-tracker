@@ -40,7 +40,7 @@ public enum VisionError: Error, Equatable, Sendable {
         case .accessDenied: "Google не пускает этот проект. Проверь его в AI Studio."
         case .dailyLimit(let resetsAt):
             "Бесплатный лимит на сегодня кончился. Обновится "
-                + "\(Self.time(resetsAt, now: now, timeZone: timeZone))."
+                + "\(ClockTime.soon(resetsAt, now: now, timeZone: timeZone))."
         case .tooFast: "Слишком много запросов подряд. Подожди минуту."
         case .limit: "Лимит Gemini кончился. Попробуй позже."
         case .unavailable: "Gemini не отвечает. Попробуй ещё раз."
@@ -50,12 +50,5 @@ public enum VisionError: Error, Equatable, Sendable {
         case .badResponse: "Не удалось разобрать ответ"
         case .cancelled: "Отменено"
         }
-    }
-
-    private static func time(_ date: Date, now: Date, timeZone: TimeZone) -> String {
-        let clock = ClockTime(date: date, timeZone: timeZone)
-        let isToday =
-            DayKey(date: date, timeZone: timeZone) == DayKey(date: now, timeZone: timeZone)
-        return isToday ? "в \(clock)" : "завтра в \(clock)"
     }
 }

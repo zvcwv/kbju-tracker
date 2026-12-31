@@ -23,17 +23,18 @@ flowchart LR
 ## Папки
 
 ```text
-Makefile                     project, check, ios-check
+Makefile                     project, check, ios-check, ui-check
 scripts/pick-simulator.py    выбирает симулятор для ios-check
 ios/
   project.yml                XcodeGen, .xcodeproj в git не лежит
   Config/
     Base.xcconfig            в git, подключает Local.xcconfig, если он есть
     Local.example.xcconfig   в git, образец
+    Info.plist               только контакт для OFF, остальное добавляет Xcode
     Local.xcconfig           НЕ в git: команда подписи, bundle id, контакт для OFF
-  App/                       вход, навигация, сборка зависимостей
+  App/                       вход, вкладки, Dependencies, Demo (поддельная сборка)
   Storage/                   модели SwiftData, LocalDiaryStore, миграции
-  DesignSystem/              Theme, Motion, ProgressRing, KineticText
+  DesignSystem/              Theme, Motion, ProgressRing, KineticText, поля и полоски
   Features/                  Today, AddFood, Confirm, Month, Settings
   Tests/                     тесты приложения и хранилища, идут в симуляторе
   UITests/
@@ -75,6 +76,7 @@ protocol DiaryStore {
     func delete(_ id: UUID) throws
     func restore(_ id: UUID) throws
     func day(_ key: DayKey) throws -> DaySummary
+    func hasEntries() throws -> Bool
     func month(_ key: MonthKey) throws -> MonthSummary
     func setGoal(_ target: Nutrition) throws          // действует с сегодняшнего дня
     func setWeight(_ kg: Decimal, on day: DayKey) throws
@@ -90,6 +92,10 @@ protocol DiaryStore {
 `LocalDiaryStore` отвечает ещё за три протокола: `FoodMemory` (что уже знаем о блюде или штрихкоде), `FoodHistory` (недавнее, частое, поиск) и `AnalysisJournal` (запросы к модели). База одна, а экрану и `FoodResolver` видно только нужное.
 
 Наружу `DiaryStore` отдаёт простые структуры (`EntryRecord`, `GoalRecord` и другие), а не объекты SwiftData. Те же структуры лежат в бэкапе. Правила записи (проверки, `dayKey`, время правки) живут в `EntryRecord` внутри `KBJUCore`, поэтому тестируются без симулятора.
+
+`Dependencies` собирает всё это один раз при запуске: `live()` настоящие части, `Demo` поддельные (база в памяти, часы стоят, сети нет). Поддельную сборку включает аргумент `--demo=day`, в Release её нет. На ней идут превью, UI-тесты и скриншоты.
+
+Дневник лежит в `Application Support/Diary/diary.store`. Адрес не меняется: по новому приложение увидит пустой дневник.
 
 | Протокол | Версия 1 | Для тестов и превью | Версия 2 |
 |---|---|---|---|

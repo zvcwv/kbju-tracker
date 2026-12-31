@@ -11,6 +11,7 @@ configFiles:
 fileGroups:
   - Config/Base.xcconfig
   - Config/Local.example.xcconfig
+  - Config/Info.plist
 packages:
   KBJUCore:
     path: Packages/KBJUCore
@@ -21,6 +22,8 @@ targets:
     sources:
       - App
       - Storage
+      - DesignSystem
+      - Features
     dependencies:
       - package: KBJUCore
     settings:
@@ -28,6 +31,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
+        # Только то, чего нет среди INFOPLIST_KEY_*. Остальное Xcode добавляет сам.
+        INFOPLIST_FILE: Config/Info.plist
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         INFOPLIST_KEY_CFBundleDisplayName: КБЖУ
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
@@ -45,6 +50,17 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).tests
         GENERATE_INFOPLIST_FILE: YES
+  KBJUUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - UITests
+    dependencies:
+      - target: KBJU
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).uitests
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
   KBJU:
     # Тесты собираются только для Test: запуск на iPhone не должен требовать их подписи.
@@ -52,9 +68,11 @@ schemes:
       targets:
         KBJU: all
         KBJUTests: [test]
+        KBJUUITests: [test]
     run:
       config: Debug
     test:
       config: Debug
       targets:
         - KBJUTests
+        - KBJUUITests

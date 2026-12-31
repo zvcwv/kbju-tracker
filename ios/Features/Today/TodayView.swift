@@ -1,0 +1,237 @@
+import KBJUCore
+import SwiftUI
+
+struct TodayView: View {
+    @State private var store: TodayStore
+    @Environment(\.scenePhase) private var scenePhase
+
+    init(_ dependencies: Dependencies) {
+        _store = State(
+            initialValue: TodayStore(diary: dependencies.diary, today: { dependencies.today }))
+    }
+
+    var body: some View {
+        Group {
+            switch store.state {
+            case .loading:
+                ProgressView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            case .loaded(let summary):
+                TodayContent(summary: summary, center: store.center, tapRing: store.tapRing)
+            case .failed(let message):
+                ContentUnavailableView {
+                    Label("Не удалось прочитать день", systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text(message)
+                } actions: {
+                    Button("Попробовать ещё раз", action: store.load)
+                        .buttonStyle(.borderedProminent)
+                }
+            }
+        }
+        .background(Theme.background)
+        .onAppear(perform: store.load)
+        .onChange(of: scenePhase) { _, phase in
+            // Приложение открыли утром, а на экране вчерашний день.
+            if phase == .active { store.load() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
+            // Полночь при открытом приложении. Уведомление приходит не в главном потоке.
+            Task { @MainActor in store.load() }
+        }
+    }
+}
+
+private struct TodayContent: View {
+    let summary: DaySummary
+    let center: RingCenter
+    let tapRing: () -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: Theme.spacing) {
+                header
+                ringsCard
+                if summary.entries.isEmpty {
+                    empty
+                } else {
+                    ForEach(summary.meals) { MealCard(group: $0) }
+                }
+            }
+            .padding(.horizontal, Theme.spacing)
+            .padding(.vertical, 8)
+        }
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            KineticText("Сегодня")
+                .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                .foregroundStyle(Theme.ink)
+                .accessibilityAddTraits(.isHeader)
+            Text(summary.day.longTitle)
+                .font(.subheadline)
+                .foregroundStyle(Theme.inkSoft)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 4)
+    }
+
+    private var ringsCard: some View {
+        VStack(spacing: 20) {
+            rings
+            // Крупный шрифт в одну строку не влезает, тогда подписи встают столбиком.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) { legend }
+                VStack(alignment: .leading, spacing: 8) { legend }
+            }
+            // VoiceOver прочитал эти цифры на кольцах.
+            .accessibilityHidden(true)
+            HStack(alignment: .top, spacing: 20) {
+                MacroBar(
+                    title: "Углеводы",
+                    value:
+                        "\(summary.total.carbsG.wholeText) из \(summary.goal.carbsG.wholeText) г",
+                    progress: summary.carbsProgress, color: Theme.carbs)
+                MacroBar(
+                    title: "Жиры",
+                    value: "\(summary.total.fatG.wholeText) из \(summary.goal.fatG.wholeText) г",
+                    progress: summary.fatProgress, color: Theme.fat)
+            }
+        }
+        .card()
+    }
+
+    private var rings: some View {
+        let text = center.text(for: summary)
+        return Button {
+            withAnimation(Motion.snappy) { tapRing() }
+        } label: {
+            DayRings(kcal: summary.kcalProgress, protein: summary.proteinProgress) {
+                VStack(spacing: 0) {
+                    Text(text.top).font(.subheadline).foregroundStyle(Theme.inkSoft)
+                    Text(text.value)
+                        .font(.system(size: 44, weight: .bold, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.ink)
+                        .contentTransition(.numericText())
+                    Text(text.bottom).font(.subheadline).foregroundStyle(Theme.inkSoft)
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+            }
+            .frame(maxWidth: 260)
+            .contentShape(.circle)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(summary.kcalSpoken). \(summary.proteinSpoken)")
+        .accessibilityValue("\(text.top) \(text.value) \(text.bottom)")
+        .accessibilityHint("Меняет цифру в центре")
+        .accessibilityIdentifier("rings")
+    }
+
+    @ViewBuilder private var legend: some View {
+        LegendItem(
+            title: "Ккал",
+            value: "\(summary.total.kcal.wholeText) из \(summary.goal.kcal.wholeText)",
+            color: Theme.kcal[0])
+        LegendItem(
+            title: "Белок",
+            value: "\(summary.total.proteinG.wholeText) из \(summary.goal.proteinG.wholeText) г",
+            color: Theme.protein[0])
+    }
+
+    private var empty: some View {
+        VStack(spacing: 8) {
+            KineticText("Что было на завтрак?")
+                .font(.system(.title2, design: .rounded, weight: .bold))
+                .foregroundStyle(Theme.ink)
+            // Временный текст: кнопка «+» появится в фазе 4.
+            Text("Добавление еды появится в следующем обновлении")
+                .font(.subheadline)
+                .foregroundStyle(Theme.inkSoft)
+        }
+        .multilineTextAlignment(.center)
+        .padding(.vertical, 24)
+        .card()
+    }
+}
+
+private struct LegendItem: View {
+    let title: String
+    let value: String
+    let color: Color
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Circle().fill(color).frame(width: 10, height: 10)
+            Text(title).foregroundStyle(Theme.inkSoft)
+            Text(value).fontWeight(.semibold).monospacedDigit().foregroundStyle(Theme.ink)
+        }
+        .font(.subheadline)
+        .fixedSize()
+    }
+}
+
+/// Один приём пищи: заголовок с суммой и блюда.
+private struct MealCard: View {
+    let group: DaySummary.MealGroup
+
+    var body: some View {
+        VStack(spacing: 14) {
+            HStack {
+                Text(group.meal.title)
+                Spacer()
+                Text("\(group.total.kcal.wholeText) ккал").monospacedDigit()
+            }
+            .font(.system(.headline, design: .rounded))
+            .foregroundStyle(Theme.ink)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+
+            ForEach(group.entries) { entry in
+                Divider()
+                EntryRow(entry: entry)
+            }
+        }
+        .card()
+    }
+}
+
+struct EntryRow: View {
+    let entry: EntryRecord
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(entry.name).foregroundStyle(Theme.ink)
+                // Источник виден всегда: оценку модели нельзя принять за точную цифру.
+                Text("\(entry.grams.shortText) \(entry.unit.title) · \(entry.source.title)")
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.inkSoft)
+            }
+            Spacer(minLength: 0)
+            VStack(alignment: .trailing, spacing: 3) {
+                Text("\(entry.total.kcal.wholeText) ккал")
+                    .fontWeight(.semibold)
+                    .foregroundStyle(Theme.ink)
+                Text("белок \(entry.total.proteinG.wholeText) г")
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.inkSoft)
+            }
+            .monospacedDigit()
+            .fixedSize()
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+#if DEBUG
+    #Preview("День") {
+        if let dependencies = try? Demo.day.dependencies() { TodayView(dependencies) }
+    }
+
+    #Preview("Пусто") {
+        if let dependencies = try? Demo.empty.dependencies() { TodayView(dependencies) }
+    }
+#endif

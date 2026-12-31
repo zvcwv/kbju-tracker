@@ -30,4 +30,9 @@ extension View {
             .frame(maxWidth: .infinity)
             .background(Theme.surface, in: .rect(cornerRadius: Theme.cardRadius))
     }
+
+    /// Системная форма на фоне приложения, а не на сером фоне iOS.
+    func themedForm() -> some View {
+        scrollContentBackground(.hidden).background(Theme.background)
+    }
 }

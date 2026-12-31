@@ -94,6 +94,7 @@ struct RussianTextTests {
     @Test func longDayTitle() {
         #expect(day("2026-12-31").longTitle == "четверг, 31 декабря")
         #expect(day("2027-01-01").longTitle == "пятница, 1 января")
+        #expect(day("2026-12-31").titleWithYear == "31 декабря 2026")
     }
 
     @Test(arguments: [

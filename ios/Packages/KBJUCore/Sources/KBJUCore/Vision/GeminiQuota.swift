@@ -15,4 +15,9 @@ public enum GeminiQuota {
         let start = dayStart(for: now)
         return calendar.date(byAdding: .day, value: 1, to: start) ?? start
     }
+
+    /// «Обновится в 17:00» для настроек.
+    public static func resetText(now: Date, timeZone: TimeZone) -> String {
+        "Обновится " + ClockTime.soon(nextReset(after: now), now: now, timeZone: timeZone)
+    }
 }

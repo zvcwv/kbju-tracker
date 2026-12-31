@@ -165,7 +165,7 @@ public enum DiaryError: Error, Equatable, LocalizedError {
         case .emptyName: "Впиши название"
         case .wrongGrams: "Граммы должны быть больше нуля"
         case .wrongNutrition: "Калории и БЖУ не могут быть меньше нуля"
-        case .wrongGoal: "Калории и белок в цели должны быть больше нуля"
+        case .wrongGoal: "Проверь числа: калории от 1 до 20000, белок от 1 до 5000 г"
         case .wrongWeight: "Вес должен быть от 20 до 400 кг"
         case .notFound: "Запись не найдена. Возможно, её уже удалили."
         }

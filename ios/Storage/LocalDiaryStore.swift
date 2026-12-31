@@ -46,10 +46,19 @@ final class LocalDiaryStore: DiaryStore {
         let rows = try context.fetch(
             FetchDescriptor<SchemaV1.Entry>(
                 predicate: #Predicate { $0.dayKey == text && $0.deletedAt == nil },
-                sortBy: [SortDescriptor(\.eatenAt), SortDescriptor(\.createdAt)]))
+                // Блюда одного «Записать» совпадают по времени до миллисекунды.
+                // Без названия их порядок менялся бы от запуска к запуску.
+                sortBy: [
+                    SortDescriptor(\.eatenAt), SortDescriptor(\.createdAt), SortDescriptor(\.name),
+                ]))
         return DaySummary(
             day: key, entries: try rows.map { try $0.record() },
             goal: try goals().target(on: key))
+    }
+
+    func hasEntries() throws -> Bool {
+        try context.fetchCount(
+            FetchDescriptor<SchemaV1.Entry>(predicate: #Predicate { $0.deletedAt == nil })) > 0
     }
 
     func setGoal(_ target: Nutrition) throws {

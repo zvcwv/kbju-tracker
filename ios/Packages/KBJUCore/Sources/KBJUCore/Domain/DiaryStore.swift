@@ -12,6 +12,8 @@ public protocol DiaryStore {
     func delete(_ id: UUID) throws
     func restore(_ id: UUID) throws
     func day(_ key: DayKey) throws -> DaySummary
+    /// Пуст ли дневник. Удалённые не считаются.
+    func hasEntries() throws -> Bool
     /// Новая цель действует с сегодняшнего дня. Прошлые дни держат старую.
     func setGoal(_ target: Nutrition) throws
     func month(_ key: MonthKey) throws -> MonthSummary

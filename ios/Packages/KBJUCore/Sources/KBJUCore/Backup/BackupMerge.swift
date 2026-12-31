@@ -43,6 +43,34 @@ public struct BackupMerge: Sendable, Equatable {
             + weights.unchanged + corrections.unchanged
     }
 
+    /// Строки предпросмотра. Пустых разделов нет.
+    public struct Section: Sendable, Equatable, Identifiable {
+        public let title: String
+        public let added: Int
+        public let updated: Int
+        public let unchanged: Int
+
+        public var id: String { title }
+
+        public var text: String {
+            [("добавится", added), ("обновится", updated), ("без изменений", unchanged)]
+                .filter { $0.1 > 0 }.map { "\($0.0) \($0.1)" }.joined(separator: ", ")
+        }
+    }
+
+    public var sections: [Section] {
+        func section<Record>(_ title: String, _ changes: Changes<Record>) -> Section {
+            Section(
+                title: title, added: changes.added.count, updated: changes.updated.count,
+                unchanged: changes.unchanged)
+        }
+        return [
+            section("Записи", entries), section("Цели", goals), section("Продукты", foods),
+            section("Названия блюд", aliases), section("Вес", weights),
+            section("Исправления", corrections),
+        ].filter { !$0.text.isEmpty }
+    }
+
     public var isEmpty: Bool { added == 0 && updated == 0 }
 
     /// Побеждает более поздняя правка. При равном времени остаётся то, что уже на телефоне.

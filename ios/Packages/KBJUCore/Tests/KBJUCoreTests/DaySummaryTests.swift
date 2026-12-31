@@ -81,6 +81,9 @@ struct GoalHistoryTests {
         #expect(!GoalRecord.isValid(Nutrition(kcal: 0, proteinG: 120, carbsG: 0, fatG: 0)))
         #expect(!GoalRecord.isValid(Nutrition(kcal: 2600, proteinG: 0, carbsG: 0, fatG: 0)))
         #expect(!GoalRecord.isValid(Nutrition(kcal: 2600, proteinG: 1, carbsG: -1, fatG: 0)))
+        // Опечатка: новое число приписали к старому.
+        #expect(!GoalRecord.isValid(Nutrition(kcal: 30_002_600, proteinG: 120, carbsG: 0, fatG: 0)))
+        #expect(!GoalRecord.isValid(Nutrition(kcal: 2600, proteinG: 120_120, carbsG: 0, fatG: 0)))
         // Углеводы и жиры можно не отслеживать.
         #expect(GoalRecord.isValid(Nutrition(kcal: 2600, proteinG: 120, carbsG: 0, fatG: 0)))
     }
