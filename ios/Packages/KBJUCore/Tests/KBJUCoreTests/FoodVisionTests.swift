@@ -50,6 +50,13 @@ struct VisionErrorTests {
                 == "Бесплатный лимит на сегодня кончился. Обновится завтра в 17:00.")
     }
 
+    @Test func keyAndModelProblemsAreFixedInSettings() {
+        #expect(VisionError.noKey.isFixedInSettings)
+        #expect(VisionError.modelGone.isFixedInSettings)
+        #expect(!VisionError.dailyLimit(resetsAt: now).isFixedInSettings)
+        #expect(!VisionError.offline.isFixedInSettings)
+    }
+
     @Test func retryRules() {
         #expect(VisionError.offline.retry == .whenOnline)
         #expect(VisionError.timeout.retry == .whenOnline)

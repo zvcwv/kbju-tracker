@@ -33,6 +33,14 @@ public enum VisionError: Error, Equatable, Sendable {
         }
     }
 
+    /// Помогут ключ или модель в настройках, а не повтор.
+    public var isFixedInSettings: Bool {
+        switch self {
+        case .noKey, .badKey, .accessDenied, .modelGone: true
+        default: false
+        }
+    }
+
     public func text(now: Date, timeZone: TimeZone) -> String {
         switch self {
         case .noKey: "Добавь ключ Gemini в настройках"
