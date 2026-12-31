@@ -34,7 +34,8 @@ final class BackupUITests: XCTestCase {
         empty.see("добавится 5")
         empty.photo("import")
         empty.tap(empty.app.buttons["Импортировать"])
-        empty.see("Готово: добавлено 5")
+        // 5 записей, 5 продуктов и 9 их названий, русских и корейских.
+        empty.see("Готово: добавлено 19")
         empty.openToday()
         empty.see("Калории: 1627 из 2600")
         empty.see("Шин рамён")

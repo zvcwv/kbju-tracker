@@ -10,6 +10,12 @@
         /// Цель закрыта с перебором.
         case full
         case empty
+        /// Дневной лимит распознавания кончился.
+        case limit
+        /// Ключ ещё не вписан.
+        case nokey
+        /// На этикетке не видно, на что указаны цифры.
+        case label
         /// База не открылась.
         case broken
 
@@ -31,7 +37,8 @@
             let store = LocalDiaryStore(
                 container: try DiaryDatabase.inMemory(), now: { Self.now },
                 timeZone: { Self.timeZone })
-            for draft in drafts { try store.save(draft) }
+            // Как после настоящего «Записать»: блюда попадают и в «Недавнее».
+            try store.confirm(drafts.map { ConfirmedFood(suggestion: nil, draft: $0) })
 
             // Своё имя у каждого запуска: настройки не переходят из теста в тест.
             let defaults = UserDefaults(suiteName: "demo-\(UUID().uuidString)") ?? .standard
@@ -39,7 +46,7 @@
                 diary: store, history: store, journal: store,
                 resolver: FoodResolver(memory: store, catalog: FakeCatalog()),
                 secrets: InMemorySecretStore(), settings: AppSettings(defaults),
-                vision: { FakeVision() },
+                vision: { FakeVision(label: label, error: visionError) },
                 checkKey: { key, _ async throws(VisionError) in
                     if key.contains("bad") { throw .badKey }
                 },
@@ -47,10 +54,27 @@
                 now: { Self.now }, timeZone: { Self.timeZone })
         }
 
+        private var visionError: VisionError? {
+            switch self {
+            case .limit: .dailyLimit(resetsAt: GeminiQuota.nextReset(after: Self.now))
+            case .nokey: .noKey
+            case .day, .full, .empty, .label, .broken: nil
+            }
+        }
+
+        /// 505 ккал на порцию 120 г, но что это порция, модель не поняла.
+        private var label: LabelResult {
+            guard self == .label else { return .sample }
+            return LabelResult(
+                readable: true, productName: "Лапша", basis: .unclear, unit: .g,
+                basisAmount: nil, packageAmount: 120, kcal: 505, proteinG: 10, carbsG: 74,
+                fatG: 17)
+        }
+
         private var drafts: [EntryDraft] {
             switch self {
-            case .empty, .broken: []
-            case .day: Self.meals
+            case .empty, .nokey, .label, .broken: []
+            case .day, .limit: Self.meals
             case .full:
                 Self.meals + [
                     Self.food(

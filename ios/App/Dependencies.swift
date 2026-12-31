@@ -10,17 +10,20 @@ struct Dependencies {
     let diary: any DiaryStore
     let history: any FoodHistory
     let journal: any AnalysisJournal
-    let resolver: FoodResolver
+    var resolver: FoodResolver
     let secrets: any SecretStore
     let settings: AppSettings
     /// Функция, а не значение: модель меняется в настройках.
-    let vision: () -> any FoodVision
+    var vision: () -> any FoodVision
     let checkKey: (String, GeminiModel) async throws(VisionError) -> Void
     let info: AppInfo
     let now: () -> Date
     let timeZone: () -> TimeZone
 
     var today: DayKey { DayKey(date: now(), timeZone: timeZone()) }
+
+    /// Частые блюда для подсказки модели. Не прочитались: модель справится и без них.
+    var frequentFoods: [String] { (try? history.frequentFoods(limit: 15)) ?? [] }
 }
 
 extension Dependencies {
