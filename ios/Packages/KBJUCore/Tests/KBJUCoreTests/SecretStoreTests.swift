@@ -5,7 +5,7 @@ import Testing
 
 struct SecretStoreTests {
     @Test func savesReplacesAndDeletes() throws {
-        let store = InMemorySecretStore()
+        let store: any SecretStore = InMemorySecretStore()
 
         #expect(try store.read(.geminiKey) == nil)
         try store.save("first", for: .geminiKey)

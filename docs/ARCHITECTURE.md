@@ -57,9 +57,9 @@ ios/
 
 ```swift
 protocol FoodVision: Sendable {
-    func analyzePhoto(_ image: PreparedImage, frequentFoods: [String]) async throws(VisionError) -> PhotoResult
-    func readLabel(_ image: PreparedImage) async throws(VisionError) -> LabelResult
-    func parseText(_ text: String, frequentFoods: [String]) async throws(VisionError) -> TextResult
+    func analyzePhoto(_ image: PreparedImage, frequentFoods: [String]) async throws(VisionError) -> Analysis<PhotoResult>
+    func readLabel(_ image: PreparedImage) async throws(VisionError) -> Analysis<LabelResult>
+    func parseText(_ text: String, frequentFoods: [String]) async throws(VisionError) -> Analysis<TextResult>
 }
 
 protocol ProductCatalog: Sendable {

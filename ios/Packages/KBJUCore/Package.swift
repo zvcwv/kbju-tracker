@@ -10,6 +10,7 @@ let package = Package(
     ],
     targets: [
         .target(name: "KBJUCore"),
-        .testTarget(name: "KBJUCoreTests", dependencies: ["KBJUCore"]),
+        .testTarget(
+            name: "KBJUCoreTests", dependencies: ["KBJUCore"], resources: [.copy("Fixtures")]),
     ]
 )

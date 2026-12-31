@@ -1,0 +1,32 @@
+{
+  "id": "v1_test",
+  "model": "gemini-3.6-flash",
+  "object": "interaction",
+  "status": "completed",
+  "steps": [
+    {
+      "type": "thought",
+      "summary": [
+        {
+          "type": "text",
+          "text": "не для разбора"
+        }
+      ]
+    },
+    {
+      "type": "model_output",
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"readable\": true, \"product_name\": \"신라면\", \"basis\": \"per_package\", \"unit\": \"g\", \"basis_amount\": null, \"package_amount\": 120, \"kcal\": 505, \"protein_g\": 10, \"carbs_g\": 75, \"fat_g\": 17}"
+        }
+      ]
+    }
+  ],
+  "usage": {
+    "total_input_tokens": 1500,
+    "total_output_tokens": 300,
+    "total_thought_tokens": 200,
+    "total_tokens": 2000
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "v1_test",
+  "model": "gemini-3.6-flash",
+  "object": "interaction",
+  "status": "incomplete",
+  "steps": [
+    {
+      "type": "thought",
+      "summary": [
+        {
+          "type": "text",
+          "text": "не для разбора"
+        }
+      ]
+    },
+    {
+      "type": "model_output",
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"is_food\": true, \"items\": [{\"name_ru\": \"Ри"
+        }
+      ]
+    }
+  ],
+  "usage": {
+    "total_input_tokens": 1500,
+    "total_output_tokens": 300,
+    "total_thought_tokens": 200,
+    "total_tokens": 2000
+  }
+}

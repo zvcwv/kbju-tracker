@@ -1,0 +1,32 @@
+{
+  "id": "v1_test",
+  "model": "gemini-3.6-flash",
+  "object": "interaction",
+  "status": "completed",
+  "steps": [
+    {
+      "type": "thought",
+      "summary": [
+        {
+          "type": "text",
+          "text": "не для разбора"
+        }
+      ]
+    },
+    {
+      "type": "model_output",
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"is_food\": true, \"items\": [{\"name_ru\": \"Рис\", \"name_ko\": \"밥\", \"name_en\": \"Rice\", \"grams\": 210, \"grams_low\": 170, \"grams_high\": 250, \"confidence\": \"high\", \"fallback_per100\": {\"kcal\": 130, \"protein_g\": 2.7, \"carbs_g\": 28.2, \"fat_g\": 0.3}}, {\"name_ru\": \"Кимчи\", \"name_ko\": \"김치\", \"name_en\": \"Kimchi\", \"grams\": 60, \"grams_low\": 40, \"grams_high\": 90, \"confidence\": \"medium\", \"fallback_per100\": {\"kcal\": 15, \"protein_g\": 1.1, \"carbs_g\": 2.4, \"fat_g\": 0.5}}]}"
+        }
+      ]
+    }
+  ],
+  "usage": {
+    "total_input_tokens": 1500,
+    "total_output_tokens": 300,
+    "total_thought_tokens": 200,
+    "total_tokens": 2000
+  }
+}

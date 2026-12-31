@@ -1,0 +1,32 @@
+{
+  "id": "v1_test",
+  "model": "gemini-3.6-flash",
+  "object": "interaction",
+  "status": "completed",
+  "steps": [
+    {
+      "type": "thought",
+      "summary": [
+        {
+          "type": "text",
+          "text": "не для разбора"
+        }
+      ]
+    },
+    {
+      "type": "model_output",
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"items\": [{\"original\": \"2 яйца\", \"name_ru\": \"Яйцо\", \"name_ko\": null, \"name_en\": \"Egg\", \"grams\": 110, \"grams_guessed\": true, \"fallback_per100\": {\"kcal\": 143, \"protein_g\": 12.6, \"carbs_g\": 0.7, \"fat_g\": 9.5}}, {\"original\": \"рис 200 г\", \"name_ru\": \"Рис\", \"name_ko\": \"밥\", \"name_en\": \"Rice\", \"grams\": 200, \"grams_guessed\": false, \"fallback_per100\": {\"kcal\": 130, \"protein_g\": 2.7, \"carbs_g\": 28.2, \"fat_g\": 0.3}}, {\"original\": \"신라면\", \"name_ru\": \"Лапша Син Рамён\", \"name_ko\": \"신라면\", \"name_en\": \"Shin Ramyun\", \"grams\": 120, \"grams_guessed\": true, \"fallback_per100\": {\"kcal\": 421, \"protein_g\": 8.1, \"carbs_g\": 62.1, \"fat_g\": 14.3}}]}"
+        }
+      ]
+    }
+  ],
+  "usage": {
+    "total_input_tokens": 1500,
+    "total_output_tokens": 300,
+    "total_thought_tokens": 200,
+    "total_tokens": 2000
+  }
+}
