@@ -1,0 +1,85 @@
+import Foundation
+
+/// Экран подтверждения без самого экрана: блюда, приём пищи и время до нажатия «Записать».
+public struct MealDraft: Sendable, Equatable {
+    public struct Dish: Sendable, Equatable, Identifiable {
+        /// Что предложила модель, база или история. `nil`: блюдо вписали руками.
+        private(set) var proposed: FoodSuggestion?
+        /// Откуда взяты цифры до правки. После замены это новый продукт, а не предложенный.
+        private var origin: FoodSuggestion
+        public private(set) var food: FoodSuggestion
+        /// Текст, а не число: пока человек печатает, поле бывает пустым.
+        public var amountText: String
+        /// Убранное блюдо остаётся в списке, чтобы его можно было вернуть.
+        public var isRemoved = false
+
+        public var id: UUID { food.id }
+
+        init(_ food: FoodSuggestion, isProposed: Bool) {
+            proposed = isProposed ? food : nil
+            origin = food
+            self.food = food
+            amountText = food.grams.shortText
+        }
+
+        /// `nil`: в поле не число или невозможный вес.
+        public var amount: Decimal? { checkedAmount(amountText) }
+
+        public var total: Nutrition { food.per100.portion(grams: amount ?? 0) }
+
+        /// Предупреждение о весе больше не нужно, когда вес поправили.
+        public var warnings: [FoodWarning] {
+            food.warnings.filter { $0 != .gramsGuessed || amount == origin.grams }
+        }
+    }
+
+    public var dishes: [Dish]
+    public var meal: Meal
+    public var eatenAt: Date
+
+    public init(_ foods: [FoodSuggestion], meal: Meal, eatenAt: Date) {
+        dishes = foods.map { Dish($0, isProposed: true) }
+        self.meal = meal
+        self.eatenAt = eatenAt
+    }
+
+    public var visible: [Dish] { dishes.filter { !$0.isRemoved } }
+    public var removed: [Dish] { dishes.filter(\.isRemoved) }
+    public var total: Nutrition { visible.map(\.total).reduce(.zero, +) }
+}
+
+// MARK: Запись
+
+extension MealDraft {
+    /// Всё для `DiaryStore.confirm`: и то, что записать, и то, что убрали из предложенного.
+    public func confirmed() throws(MealDraftError) -> [ConfirmedFood] {
+        guard !visible.isEmpty else { throw .noDishes }
+        var result: [ConfirmedFood] = []
+        for dish in dishes {
+            result.append(
+                ConfirmedFood(
+                    suggestion: dish.proposed,
+                    draft: dish.isRemoved ? nil : try entryDraft(dish)))
+        }
+        return result
+    }
+
+    private func entryDraft(_ dish: Dish) throws(MealDraftError) -> EntryDraft {
+        guard let amount = dish.amount else { throw .wrongAmount(dish.food.name) }
+        var draft = dish.food.draft(meal: meal, eatenAt: eatenAt)
+        draft.grams = amount
+        return draft
+    }
+}
+
+public enum MealDraftError: Error, Equatable, LocalizedError {
+    case noDishes
+    case wrongAmount(String)
+
+    public var errorDescription: String? {
+        switch self {
+        case .noDishes: "Добавь хотя бы одно блюдо"
+        case .wrongAmount(let name): "Проверь вес: \(name)"
+        }
+    }
+}
