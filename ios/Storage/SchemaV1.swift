@@ -24,6 +24,7 @@ enum SchemaV1: VersionedSchema {
         var name: String
         var nameKo: String?
         var grams: Decimal
+        var unit: String
         var kcal100: Decimal
         var protein100: Decimal
         var carbs100: Decimal
@@ -45,7 +46,7 @@ enum SchemaV1: VersionedSchema {
         var deletedAt: Date?
 
         init(
-            id: UUID, name: String, nameKo: String?, grams: Decimal,
+            id: UUID, name: String, nameKo: String?, grams: Decimal, unit: String,
             kcal100: Decimal, protein100: Decimal, carbs100: Decimal, fat100: Decimal,
             kcal: Decimal, proteinG: Decimal, carbsG: Decimal, fatG: Decimal,
             source: String, sourceRef: String?, origin: String, meal: String,
@@ -56,6 +57,7 @@ enum SchemaV1: VersionedSchema {
             self.name = name
             self.nameKo = nameKo
             self.grams = grams
+            self.unit = unit
             self.kcal100 = kcal100
             self.protein100 = protein100
             self.carbs100 = carbs100

@@ -29,7 +29,9 @@ public struct EntryDraft: Sendable, Equatable {
     public var id: UUID
     public var name: String
     public var nameKo: String?
+    /// Количество в `unit`: у напитков это миллилитры.
     public var grams: Decimal
+    public var unit: AmountUnit
     public var per100: Per100
     public var source: FoodSource
     public var sourceRef: String?
@@ -40,14 +42,16 @@ public struct EntryDraft: Sendable, Equatable {
     public var analysisID: UUID?
 
     public init(
-        id: UUID, name: String, nameKo: String? = nil, grams: Decimal, per100: Per100,
-        source: FoodSource, sourceRef: String? = nil, origin: EntryOrigin, meal: Meal,
+        id: UUID, name: String, nameKo: String? = nil, grams: Decimal, unit: AmountUnit = .g,
+        per100: Per100, source: FoodSource, sourceRef: String? = nil, origin: EntryOrigin,
+        meal: Meal,
         eatenAt: Date, foodID: UUID? = nil, analysisID: UUID? = nil
     ) {
         self.id = id
         self.name = name
         self.nameKo = nameKo
         self.grams = grams
+        self.unit = unit
         self.per100 = per100
         self.source = source
         self.sourceRef = sourceRef
@@ -62,6 +66,7 @@ public struct EntryDraft: Sendable, Equatable {
     public init(_ entry: EntryRecord) {
         self.init(
             id: entry.id, name: entry.name, nameKo: entry.nameKo, grams: entry.grams,
+            unit: entry.unit,
             per100: entry.per100, source: entry.source, sourceRef: entry.sourceRef,
             origin: entry.origin, meal: entry.meal, eatenAt: entry.eatenAt,
             foodID: entry.foodID, analysisID: entry.analysisID)
@@ -73,7 +78,9 @@ public struct EntryRecord: Codable, Sendable, Equatable, Identifiable {
     public var id: UUID
     public var name: String
     public var nameKo: String?
+    /// Количество в `unit`: у напитков это миллилитры.
     public var grams: Decimal
+    public var unit: AmountUnit
     public var per100: Per100
     public var total: Nutrition
     public var source: FoodSource
@@ -89,7 +96,8 @@ public struct EntryRecord: Codable, Sendable, Equatable, Identifiable {
     public var deletedAt: Date?
 
     public init(
-        id: UUID, name: String, nameKo: String?, grams: Decimal, per100: Per100, total: Nutrition,
+        id: UUID, name: String, nameKo: String?, grams: Decimal, unit: AmountUnit, per100: Per100,
+        total: Nutrition,
         source: FoodSource, sourceRef: String?, origin: EntryOrigin, meal: Meal, eatenAt: Date,
         dayKey: DayKey, foodID: UUID?, analysisID: UUID?, createdAt: Date, updatedAt: Date,
         deletedAt: Date?
@@ -98,6 +106,7 @@ public struct EntryRecord: Codable, Sendable, Equatable, Identifiable {
         self.name = name
         self.nameKo = nameKo
         self.grams = grams
+        self.unit = unit
         self.per100 = per100
         self.total = total
         self.source = source
@@ -140,7 +149,7 @@ public struct EntryRecord: Codable, Sendable, Equatable, Identifiable {
 
         self.init(
             id: draft.id, name: name, nameKo: nameKo?.isEmpty == true ? nil : nameKo,
-            grams: grams, per100: per100, total: per100.portion(grams: grams),
+            grams: grams, unit: draft.unit, per100: per100, total: per100.portion(grams: grams),
             source: draft.source, sourceRef: draft.sourceRef, origin: draft.origin,
             meal: draft.meal, eatenAt: eatenAt, dayKey: dayKey, foodID: draft.foodID,
             analysisID: draft.analysisID, createdAt: previous?.createdAt ?? now, updatedAt: now,

@@ -4,7 +4,8 @@ import Foundation
 public enum DiaryCSV {
     public static func make(entries: [EntryRecord], timeZone: TimeZone) -> String {
         let header = [
-            "Дата", "Время", "Приём пищи", "Название", "Граммы", "Ккал", "Белки", "Жиры",
+            "Дата", "Время", "Приём пищи", "Название", "Количество", "Единица", "Ккал", "Белки",
+            "Жиры",
             "Углеводы", "Источник",
         ]
         let rows =
@@ -16,7 +17,7 @@ public enum DiaryCSV {
                     entry.dayKey.description,
                     ClockTime(date: entry.eatenAt, timeZone: timeZone).description,
                     entry.meal.title,
-                    entry.name, "\(entry.grams)", "\(entry.total.kcal)",
+                    entry.name, "\(entry.grams)", entry.unit.title, "\(entry.total.kcal)",
                     "\(entry.total.proteinG)", "\(entry.total.fatG)", "\(entry.total.carbsG)",
                     entry.source.title,
                 ]

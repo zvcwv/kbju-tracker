@@ -54,13 +54,14 @@ extension FoodRecord {
         guard var food = existing else {
             return FoodRecord(
                 id: UUID(), name: draft.name, nameKo: draft.nameKo, barcode: code?.digits,
-                basis: suggestion?.unit ?? .g, per100: draft.per100,
+                basis: draft.unit, per100: draft.per100,
                 packageAmount: suggestion?.packageAmount, source: draft.source,
                 sourceRef: draft.sourceRef, updatedAt: now)
         }
         if code != nil { food.name = draft.name }
         if food.per100 != draft.per100 {
             food.per100 = draft.per100
+            food.basis = draft.unit
             food.source = draft.source
             food.sourceRef = draft.sourceRef
         }

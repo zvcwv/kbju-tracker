@@ -11,6 +11,7 @@ func sampleBackup() -> Backup {
     eaten.nameKo = "신라면"
     eaten.name = "Лапша \"острая\", 1/2"
     eaten.foodID = foodID
+    eaten.unit = .ml
     eaten.updatedAt = moment
     var deleted = entry("2026-12-30", kcal: 100)
     deleted.deletedAt = moment

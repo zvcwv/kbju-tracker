@@ -60,7 +60,8 @@ public struct FoodSuggestion: Sendable, Equatable, Identifiable {
 
     public func draft(meal: Meal, eatenAt: Date) -> EntryDraft {
         EntryDraft(
-            id: id, name: name, nameKo: nameKo, grams: grams, per100: per100, source: source,
+            id: id, name: name, nameKo: nameKo, grams: grams, unit: unit, per100: per100,
+            source: source,
             sourceRef: sourceRef, origin: origin, meal: meal, eatenAt: eatenAt, foodID: foodID,
             analysisID: analysisID)
     }

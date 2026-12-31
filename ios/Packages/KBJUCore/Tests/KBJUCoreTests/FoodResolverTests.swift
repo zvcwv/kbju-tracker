@@ -168,6 +168,21 @@ struct FoodResolverTests {
     }
 }
 
+struct DrinkTests {
+    /// 250 мл молока не должны стать «250 г».
+    @Test func millilitresReachTheDraft() {
+        var product = CatalogProduct.sample
+        product.unit = .ml
+        let food = FoodRecord(product, id: UUID(), now: date("2027-01-01T00:00:00Z"))
+
+        let draft = FoodSuggestion(food, grams: 250, origin: .barcode)
+            .draft(meal: .snack, eatenAt: date("2027-01-01T00:00:00Z"))
+
+        #expect(draft.unit == .ml)
+        #expect(draft.unit.title == "мл")
+    }
+}
+
 struct NameKeyTests {
     @Test(arguments: [
         ("  Рис   Варёный ", "рис вареный"), ("РИС", "рис"), ("신라면", "신라면"),

@@ -13,7 +13,7 @@ func entry(_ dayText: String, kcal: Decimal, protein: Decimal = 0) -> EntryRecor
     let amount = Per100(kcal: kcal, proteinG: protein, carbsG: 0, fatG: 0)
     let moment = date("\(dayText)T12:00:00+09:00")
     return EntryRecord(
-        id: UUID(), name: "Еда", nameKo: nil, grams: 100, per100: amount,
+        id: UUID(), name: "Еда", nameKo: nil, grams: 100, unit: .g, per100: amount,
         total: amount.portion(grams: 100), source: .manual, sourceRef: nil, origin: .manual,
         meal: .lunch, eatenAt: moment, dayKey: day(dayText), foodID: nil, analysisID: nil,
         createdAt: moment, updatedAt: moment, deletedAt: nil)

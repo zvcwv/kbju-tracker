@@ -21,3 +21,12 @@ extension Meal {
         }
     }
 }
+
+extension AmountUnit {
+    public var title: String {
+        switch self {
+        case .g: "г"
+        case .ml: "мл"
+        }
+    }
+}

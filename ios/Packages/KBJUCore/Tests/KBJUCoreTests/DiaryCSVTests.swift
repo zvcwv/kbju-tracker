@@ -5,7 +5,8 @@ import Testing
 
 struct DiaryCSVTests {
     @Test func rowsAreSortedAndReadable() {
-        let later = entry("2026-12-31", kcal: dec("420.5"), protein: dec("8.3"))
+        var later = entry("2026-12-31", kcal: dec("420.5"), protein: dec("8.3"))
+        later.unit = .ml
         var earlier = entry("2026-12-30", kcal: 100)
         earlier.meal = .breakfast
         earlier.source = .aiEstimate
@@ -15,9 +16,10 @@ struct DiaryCSVTests {
 
         #expect(
             lines == [
-                "\u{FEFF}Дата,Время,Приём пищи,Название,Граммы,Ккал,Белки,Жиры,Углеводы,Источник",
-                "2026-12-30,12:00,Завтрак,Еда,100,100,0,0,0,Примерно",
-                "2026-12-31,12:00,Обед,Еда,100,420.5,8.3,0,0,Вручную",
+                "\u{FEFF}Дата,Время,Приём пищи,Название,Количество,Единица,"
+                    + "Ккал,Белки,Жиры,Углеводы,Источник",
+                "2026-12-30,12:00,Завтрак,Еда,100,г,100,0,0,0,Примерно",
+                "2026-12-31,12:00,Обед,Еда,100,мл,420.5,8.3,0,0,Вручную",
                 "",
             ])
     }

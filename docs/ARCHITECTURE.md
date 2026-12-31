@@ -119,7 +119,7 @@ protocol DiaryStore {
 
 | Модель | Поля |
 |---|---|
-| `Entry` | id (UUID, unique), name, nameKo?, grams, kcal100, protein100, carbs100, fat100, kcal, proteinG, carbsG, fatG, source, sourceRef?, origin, meal, eatenAt, dayKey, foodID?, analysisID?, createdAt, updatedAt, deletedAt? |
+| `Entry` | id (UUID, unique), name, nameKo?, grams, unit (`g`/`ml`), kcal100, protein100, carbs100, fat100, kcal, proteinG, carbsG, fatG, source, sourceRef?, origin, meal, eatenAt, dayKey, foodID?, analysisID?, createdAt, updatedAt, deletedAt? |
 | `Goal` | id, kcal, proteinG, carbsG, fatG, validFrom (dayKey, unique), updatedAt |
 | `Food` | id, name, nameKo?, barcode?, basis (`g`/`ml`), kcal100, protein100, carbs100, fat100, packageAmount?, source, sourceRef?, updatedAt |
 | `FoodAlias` | id, alias (нормализованный, unique), foodID, defaultGrams, recentGrams (до 5), uses, lastUsedAt, updatedAt |
