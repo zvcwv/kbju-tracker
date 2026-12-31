@@ -13,7 +13,9 @@ public enum DiaryCSV {
             .sorted { ($0.dayKey, $0.eatenAt) < ($1.dayKey, $1.eatenAt) }
             .map { entry in
                 [
-                    entry.dayKey.description, time(entry.eatenAt, timeZone), entry.meal.title,
+                    entry.dayKey.description,
+                    ClockTime(date: entry.eatenAt, timeZone: timeZone).description,
+                    entry.meal.title,
                     entry.name, "\(entry.grams)", "\(entry.total.kcal)",
                     "\(entry.total.proteinG)", "\(entry.total.fatG)", "\(entry.total.carbsG)",
                     entry.source.title,
@@ -22,13 +24,6 @@ public enum DiaryCSV {
         let lines = ([header] + rows).map { $0.map(escaped).joined(separator: ",") }
         // Без метки BOM в начале Excel показывает кириллицу кракозябрами.
         return "\u{FEFF}" + lines.joined(separator: "\r\n") + "\r\n"
-    }
-
-    private static func time(_ date: Date, _ timeZone: TimeZone) -> String {
-        let parts = Calendar.gregorian(timeZone).dateComponents([.hour, .minute], from: date)
-        return [parts.hour ?? 0, parts.minute ?? 0]
-            .map { $0 < 10 ? "0\($0)" : "\($0)" }
-            .joined(separator: ":")
     }
 
     private static func escaped(_ text: String) -> String {

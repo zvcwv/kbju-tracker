@@ -32,7 +32,7 @@
 
 ## Фаза 2. Распознавание и товары
 
-- [ ] `FoodVision`, схемы и `VisionError` из AI_FOOD.md, `FakeVision`
+- [x] `FoodVision`, схемы и `VisionError` из AI_FOOD.md, `FakeVision`
 - [x] `SecretStore`: Keychain и версия в памяти для тестов
 - [ ] `GeminiVision`: запрос и разбор ответа. Перед кодом сверь формат с документацией. Тесты на заглушке `URLProtocol`
 - [ ] Ошибки Gemini по таблице AI_FOOD.md, тест на каждую строку. Время обновления лимита, тесты на зиму и лето
