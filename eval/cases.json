@@ -1,0 +1,20 @@
+[
+  {
+    "id": "example-photo-rice",
+    "kind": "photo",
+    "file": "rice.jpg",
+    "expected": { "names": ["рис", "밥", "rice"], "grams": 210 }
+  },
+  {
+    "id": "example-label-ramyun",
+    "kind": "label",
+    "file": "ramyun-label.jpg",
+    "expected": { "basis": "per_package", "kcal": 505, "proteinG": 10, "carbsG": 75, "fatG": 17 }
+  },
+  {
+    "id": "example-text-mixed",
+    "kind": "text",
+    "text": "рис 200 г и кимчи 50 г",
+    "expected": { "names": ["рис", "밥", "rice"], "grams": 250 }
+  }
+]

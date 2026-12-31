@@ -42,7 +42,7 @@ ios/
       Domain/                Nutrition, DayKey, GoalAdvice, MonthSummary
       Vision/                FoodVision, FakeVision, GeminiVision, схемы, ошибки
       Catalog/               ProductCatalog, OpenFoodFacts, FakeCatalog
-      Resolver/              FoodResolver
+      Resolver/              FoodResolver, FoodMemory, FoodSuggestion
       Backup/                формат файла, чтение, проверка, слияние
       Secrets/               SecretStore, KeychainStore, InMemorySecretStore
     Sources/kbju-eval/       программа для make eval
@@ -70,7 +70,8 @@ protocol ProductCatalog: Sendable {
 
 @MainActor
 protocol DiaryStore {
-    func save(_ draft: EntryDraft) throws
+    func save(_ draft: EntryDraft) throws             // правка записи
+    func confirm(_ foods: [ConfirmedFood]) throws     // «Записать»: записи, память, исправления
     func delete(_ id: UUID) throws
     func restore(_ id: UUID) throws
     func day(_ key: DayKey) throws -> DaySummary
@@ -85,6 +86,8 @@ protocol DiaryStore {
     func exportCSV() throws -> String
 }
 ```
+
+`LocalDiaryStore` отвечает ещё за три протокола: `FoodMemory` (что уже знаем о блюде или штрихкоде), `FoodHistory` (недавнее, частое, поиск) и `AnalysisJournal` (запросы к модели). База одна, а экрану и `FoodResolver` видно только нужное.
 
 Наружу `DiaryStore` отдаёт простые структуры (`EntryRecord`, `GoalRecord` и другие), а не объекты SwiftData. Те же структуры лежат в бэкапе. Правила записи (проверки, `dayKey`, время правки) живут в `EntryRecord` внутри `KBJUCore`, поэтому тестируются без симулятора.
 

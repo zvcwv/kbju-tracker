@@ -1,4 +1,4 @@
-.PHONY: project check ios-check
+.PHONY: project check ios-check eval
 
 CORE := ios/Packages/KBJUCore
 # Папка .build пакета сюда не входит: там сгенерированный код.
@@ -22,3 +22,7 @@ ios-check: project
 		-destination "id=$$udid" \
 		-derivedDataPath ios/build/DerivedData && \
 	echo "ios-check: сборка и тесты прошли"
+
+# Качество распознавания на своих фото. ТРАТИТ ДНЕВНОЙ ЛИМИТ GEMINI, запускает только владелец
+eval:
+	swift run --package-path $(CORE) kbju-eval $(CURDIR)/eval/cases.json
