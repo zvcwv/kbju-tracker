@@ -130,3 +130,23 @@ extension FoodForm.Values {
             + (per100.hasEnergyMismatch ? [.energyMismatch] : [])
     }
 }
+
+// MARK: Замена
+
+extension MealDraft.Dish {
+    /// Ставит вместо блюда другое из истории. Вес на тарелке остаётся прежним.
+    public mutating func replace(with other: FoodSuggestion) {
+        let isScan = food.origin == .barcode || food.origin == .label
+        var new = other
+        new.id = food.id
+        new.grams = origin.grams
+        new.analysisID = food.analysisID
+        new.itemIndex = food.itemIndex
+        new.gramsRange = food.gramsRange
+        new.origin = isScan ? other.origin : food.origin
+        // Иначе по штрихкоду лапши запомнился бы рис.
+        if isScan { proposed = new }
+        origin = new
+        food = new
+    }
+}

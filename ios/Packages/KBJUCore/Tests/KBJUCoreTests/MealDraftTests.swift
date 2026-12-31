@@ -154,4 +154,36 @@ struct MealDraftTests {
 
         #expect(dish.warnings == [.energyMismatch])
     }
+
+    // MARK: Замена
+
+    @Test func replacementKeepsAmountAndLinkToAnalysis() throws {
+        let known = food(
+            "Булгур", grams: 90, kcal: 340, source: .label, origin: .recent, foodID: UUID())
+        var draft = draft(food())
+        let id = draft.dishes[0].id
+
+        draft.dishes[0].replace(with: known)
+        let result = try draft.confirmed()[0]
+
+        #expect(result.finalDraft?.id == id)
+        #expect(result.finalDraft?.name == "Булгур")
+        #expect(result.finalDraft?.grams == 200)
+        #expect(result.finalDraft?.source == .label)
+        #expect(result.finalDraft?.foodID == known.foodID)
+        #expect(result.finalDraft?.analysisID == analysisID)
+        // Что предложила модель: пойдёт в исправления.
+        #expect(result.suggestion?.name == "Рис")
+    }
+
+    /// Штрихкод лапши не должен достаться рису.
+    @Test func replacedScanForgetsBarcode() throws {
+        var draft = draft(food("Лапша", origin: .barcode, code: barcode("96385074")))
+
+        draft.dishes[0].replace(with: food("Рис", origin: .recent, foodID: UUID()))
+        let result = try draft.confirmed()[0]
+
+        #expect(result.suggestion?.barcode == nil)
+        #expect(result.finalDraft?.origin == .recent)
+    }
 }
