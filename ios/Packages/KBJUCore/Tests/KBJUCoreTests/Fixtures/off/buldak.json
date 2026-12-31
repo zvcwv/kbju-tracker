@@ -1,0 +1,370 @@
+{
+ "code": "8801073110502",
+ "errors": [],
+ "product": {
+  "brands": "Samyang",
+  "code": "8801073110502",
+  "nutrition": {
+   "aggregated_set": {
+    "nutrients": {
+     "added-sugars": {
+      "modifier": "~",
+      "source": "estimate",
+      "source_index": 2,
+      "source_per": "100g",
+      "unit": "g",
+      "value": 0.27
+     },
+     "calcium": {
+      "source": "packaging",
+      "source_index": 1,
+      "source_per": "serving",
+      "unit": "g",
+      "value": 0.0214285714285714
+     },
+     "carbohydrates": {
+      "source": "packaging",
+      "source_index": 0,
+      "source_per": "100g",
+      "unit": "g",
+      "value": 61.4
+     },
+     "carbohydrates-total": {
+      "source": "packaging",
+      "source_index": 1,
+      "source_per": "serving",
+      "unit": "g",
+      "value": 61.4285714285714
+     },
+     "cholesterol": {
+      "source": "packaging",
+      "source_index": 1,
+      "source_per": "serving",
+      "unit": "g",
+      "value": 0.0
+     },
+     "energy": {
+      "source": "packaging",
+      "source_index": 0,
+      "source_per": "100g",
+      "unit": "kJ",
+      "value": 1674,
+      "value_computed": 1702.3
+     },
+     "energy-kcal": {
+      "source": "packaging",
+      "source_index": 0,
+      "source_per": "100g",
+      "unit": "kcal",
+      "value": 400,
+      "value_computed": 404.5
+     },
+     "energy-kj": {
+      "source": "packaging",
+      "source_index": 0,
+      "source_per": "100g",
+      "unit": "kJ",
+      "value": 1674,
+      "value_computed": 1702.3
+     },
+     "fat": {
+      "source": "packaging",
+      "source_index": 0,
+      "source_per": "100g",
+      "unit": "g",
+      "value": 12.9
+     },
+     "fiber": {
+      "source": "packaging",
+      "source_index": 0,
+      "source_per": "100g",
+      "unit": "g",
+      "value": 1.4
+     },
+     "fruits-vegetables-legumes": {
+      "modifier": "~",
+      "source": "estimate",
+      "source_index": 2,
+      "source_per": "100g",
+      "unit": "%",
+      "value": 0.73
+     },
+     "fruits-vegetables-nuts": {
+      "modifier": "~",
+      "source": "estimate",
+      "source_index": 2,
+      "source_per": "100g",
+      "unit": "%",
+      "value": 0.73
+     },
+     "iron": {
+      "source": "packaging",
+      "source_index": 1,
+      "source_per": "serving",
+      "unit": "g",
+      "value": 0.00321428571428571
+     },
+     "nova-group": {
+      "source": "packaging",
+      "source_index": 0,
+      "source_per": "100g",
+      "unit": "",
+      "value": 4
+     },
+     "potassium": {
+      "source": "packaging",
+      "source_index": 1,
+      "source_per": "serving",
+      "unit": "g",
+      "value": 0.178571428571429
+     },
+     "proteins": {
+      "source": "packaging",
+      "source_index": 0,
+      "source_per": "100g",
+      "unit": "g",
+      "value": 10
+     },
+     "salt": {
+      "source": "packaging",
+      "source_index": 0,
+      "source_per": "100g",
+      "unit": "g",
+      "value": 3
+     },
+     "saturated-fat": {
+      "source": "packaging",
+      "source_index": 0,
+      "source_per": "100g",
+      "unit": "g",
+      "value": 5
+     },
+     "sodium": {
+      "modifier": "~",
+      "source": "packaging",
+      "source_index": 0,
+      "source_per": "100g",
+      "unit": "g",
+      "value": 1.2
+     },
+     "sugars": {
+      "source": "packaging",
+      "source_index": 0,
+      "source_per": "100g",
+      "unit": "g",
+      "value": 5
+     },
+     "trans-fat": {
+      "source": "packaging",
+      "source_index": 1,
+      "source_per": "serving",
+      "unit": "g",
+      "value": 0.0
+     }
+    },
+    "per": "100g",
+    "preparation": "as_sold"
+   },
+   "input_sets": [
+    {
+     "last_updated_t": 1771557942,
+     "nutrients": {
+      "carbohydrates": {
+       "unit": "g",
+       "value": 61.4,
+       "value_string": "61.4"
+      },
+      "energy-kcal": {
+       "unit": "kcal",
+       "value": 400,
+       "value_computed": 404.5,
+       "value_string": "400"
+      },
+      "energy-kj": {
+       "unit": "kJ",
+       "value": 1674,
+       "value_computed": 1702.3,
+       "value_string": "1674"
+      },
+      "fat": {
+       "unit": "g",
+       "value": 12.9,
+       "value_string": "12.9"
+      },
+      "fiber": {
+       "unit": "g",
+       "value": 1.4,
+       "value_string": "1.4"
+      },
+      "nova-group": {
+       "unit": "",
+       "value": 4,
+       "value_string": "4"
+      },
+      "proteins": {
+       "unit": "g",
+       "value": 10,
+       "value_string": "10"
+      },
+      "salt": {
+       "unit": "g",
+       "value": 3,
+       "value_string": "3"
+      },
+      "saturated-fat": {
+       "unit": "g",
+       "value": 5,
+       "value_string": "5"
+      },
+      "sodium": {
+       "unit": "g",
+       "value_computed": 1.2
+      },
+      "sugars": {
+       "unit": "g",
+       "value": 5,
+       "value_string": "5"
+      }
+     },
+     "per": "100g",
+     "per_quantity": 100,
+     "per_unit": "g",
+     "preparation": "as_sold",
+     "source": "packaging"
+    },
+    {
+     "nutrients": {
+      "calcium": {
+       "unit": "g",
+       "value": 0.03,
+       "value_string": "0.03"
+      },
+      "carbohydrates": {
+       "unit": "g",
+       "value": 86,
+       "value_string": "86"
+      },
+      "carbohydrates-total": {
+       "unit": "g",
+       "value": 86,
+       "value_string": "86"
+      },
+      "cholesterol": {
+       "unit": "g",
+       "value": 0,
+       "value_string": "0"
+      },
+      "energy-kcal": {
+       "unit": "kcal",
+       "value": 570,
+       "value_computed": 575,
+       "value_string": "570"
+      },
+      "energy-kj": {
+       "unit": "kJ",
+       "value_computed": 2419
+      },
+      "fat": {
+       "unit": "g",
+       "value": 19,
+       "value_string": "19"
+      },
+      "fiber": {
+       "unit": "g",
+       "value": 2,
+       "value_string": "2"
+      },
+      "iron": {
+       "unit": "g",
+       "value": 0.0045,
+       "value_string": "0.0045"
+      },
+      "potassium": {
+       "unit": "g",
+       "value": 0.25,
+       "value_string": "0.25"
+      },
+      "proteins": {
+       "unit": "g",
+       "value": 14,
+       "value_string": "14"
+      },
+      "salt": {
+       "unit": "g",
+       "value_computed": 3.8
+      },
+      "saturated-fat": {
+       "unit": "g",
+       "value": 7,
+       "value_string": "7"
+      },
+      "sodium": {
+       "unit": "g",
+       "value": 1.52,
+       "value_string": "1.52"
+      },
+      "sugars": {
+       "unit": "g",
+       "value": 7,
+       "value_string": "7"
+      },
+      "trans-fat": {
+       "unit": "g",
+       "value": 0,
+       "value_string": "0"
+      }
+     },
+     "per": "serving",
+     "per_quantity": 140,
+     "per_unit": "g",
+     "preparation": "as_sold",
+     "source": "packaging",
+     "unspecified_nutrients": [
+      "carbohydrates"
+     ]
+    },
+    {
+     "nutrients": {
+      "added-sugars": {
+       "modifier": "~",
+       "unit": "g",
+       "value": 0.27,
+       "value_string": "0.27"
+      },
+      "fruits-vegetables-legumes": {
+       "modifier": "~",
+       "unit": "%",
+       "value": 0.73,
+       "value_string": "0.73"
+      },
+      "fruits-vegetables-nuts": {
+       "modifier": "~",
+       "unit": "%",
+       "value": 0.73,
+       "value_string": "0.73"
+      }
+     },
+     "per": "100g",
+     "per_quantity": 100,
+     "per_unit": "g",
+     "preparation": "as_sold",
+     "source": "estimate",
+     "source_description": "Estimate from ingredients"
+    }
+   ]
+  },
+  "product_name": "Buldak Ramen",
+  "product_name_ko": "불닭볶음면",
+  "product_quantity": 140.0466442375,
+  "product_quantity_unit": "g",
+  "quantity": "4.94 oz (140 g)",
+  "serving_quantity": 140
+ },
+ "result": {
+  "id": "product_found",
+  "lc_name": "Product found",
+  "name": "Product found"
+ },
+ "status": "success",
+ "warnings": []
+}

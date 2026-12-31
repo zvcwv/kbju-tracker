@@ -63,8 +63,9 @@ protocol FoodVision: Sendable {
 }
 
 protocol ProductCatalog: Sendable {
-    /// nil: товара нет в базе. Ошибка: база недоступна. Это разные случаи для пользователя.
-    func product(barcode: String) async throws -> CatalogProduct?
+    /// found, noNutrition (товар есть, КБЖУ нет) или notFound. Ошибка: база недоступна.
+    /// Это разные случаи для пользователя.
+    func product(barcode: Barcode) async throws(CatalogError) -> CatalogAnswer
 }
 
 @MainActor

@@ -1,0 +1,20 @@
+{
+ "code": "8801043014809",
+ "errors": [],
+ "product": {
+  "brands": "Nongshim",
+  "code": "8801043014809",
+  "product_name": "Shin Ramyun",
+  "product_quantity": 120,
+  "product_quantity_unit": "g",
+  "quantity": "120g",
+  "serving_quantity": 120
+ },
+ "result": {
+  "id": "product_found",
+  "lc_name": "Product found",
+  "name": "Product found"
+ },
+ "status": "success",
+ "warnings": []
+}
