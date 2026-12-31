@@ -107,6 +107,19 @@ struct GeminiView: View {
     }
 }
 
+/// Настройки распознавания для других экранов: им незачем знать, какая модель внутри.
+struct RecognitionSettingsView: View {
+    let dependencies: Dependencies
+
+    init(_ dependencies: Dependencies) {
+        self.dependencies = dependencies
+    }
+
+    var body: some View {
+        GeminiView(dependencies)
+    }
+}
+
 #if DEBUG
     #Preview {
         if let dependencies = try? Demo.day.dependencies() {
