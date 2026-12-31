@@ -66,6 +66,15 @@ struct FoodMemoryTests {
         #expect(try store.makeBackup(appVersion: "").corrections.count == 1)
     }
 
+    /// У блюд одного «Записать» одинаковое время, а порядок в «Недавнем» прыгать не должен.
+    @Test func foodsSavedTogetherHaveSteadyOrder() throws {
+        let store = try makeStore(clock)
+        let names = ["Рис", "Кимчи", "Борщ", "Суп", "Яйцо", "Молоко"]
+        try store.confirm(names.map { confirmed(suggestion($0)) })
+
+        #expect(try store.recentFoods(limit: 10).map(\.name) == names.sorted())
+    }
+
     /// Ошибку заметили уже после записи.
     @Test func correctionInSavedEntryIsRemembered() throws {
         let store = try makeStore(clock)

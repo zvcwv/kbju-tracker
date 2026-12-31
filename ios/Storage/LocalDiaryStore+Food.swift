@@ -157,6 +157,8 @@ extension LocalDiaryStore: FoodHistory {
     ) throws -> [FoodSuggestion] {
         var seen = Set<UUID>()
         var result: [FoodSuggestion] = []
+        // Блюда одного «Записать» совпадают по времени: без названия порядок бы прыгал.
+        let order = order + [SortDescriptor(\.alias)]
         for alias in try context.fetch(FetchDescriptor<SchemaV1.FoodAlias>(sortBy: order)) {
             if result.count == limit { break }
             guard matches(alias.alias), seen.insert(alias.foodID).inserted,
