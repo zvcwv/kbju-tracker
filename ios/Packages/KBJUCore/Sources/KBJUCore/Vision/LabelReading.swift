@@ -92,6 +92,26 @@ extension LabelResult {
     }
 }
 
+extension LabelResult {
+    /// Вписывает поля, которые модель не прочитала. Числа такие, как напечатаны на этикетке:
+    /// на 100 г их пересчитает `reading()`. Прочитанные поля не меняются.
+    public func filled(_ fields: [Nutrient: String]) throws(FoodFormError) -> LabelResult {
+        var result = self
+        for (nutrient, text) in fields {
+            guard let value = Decimal(userText: text) else { throw .notNumber }
+            let field: WritableKeyPath<LabelResult, Decimal?> =
+                switch nutrient {
+                case .kcal: \.kcal
+                case .protein: \.proteinG
+                case .carbs: \.carbsG
+                case .fat: \.fatG
+                }
+            if positive(result[keyPath: field]) == nil { result[keyPath: field] = value }
+        }
+        return result
+    }
+}
+
 /// Отрицательных чисел на этикетке нет: это ошибка чтения.
 private func positive(_ value: Decimal?) -> Decimal? {
     value.flatMap { !$0.isNaN && $0 >= 0 ? $0 : nil }
