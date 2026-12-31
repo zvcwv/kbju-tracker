@@ -10,6 +10,8 @@ extension Per100 {
 
 enum PortionLimits {
     static let grams: ClosedRange<Decimal> = 1...3000
+    /// Больше человек за раз не съест: это опечатка.
+    static let maxAmount: Decimal = 5000
     static let maxItems = 20
     static let maxNameLength = 100
 }
