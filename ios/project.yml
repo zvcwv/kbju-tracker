@@ -11,12 +11,18 @@ configFiles:
 fileGroups:
   - Config/Base.xcconfig
   - Config/Local.example.xcconfig
+packages:
+  KBJUCore:
+    path: Packages/KBJUCore
 targets:
   KBJU:
     type: application
     platform: iOS
     sources:
       - App
+      - Storage
+    dependencies:
+      - package: KBJUCore
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)

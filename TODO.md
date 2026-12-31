@@ -19,7 +19,7 @@
 - [x] Пакет `KBJUCore`, его тесты входят в `make check`
 - [x] `Nutrition`: пересчёт на граммы, проверка энергии (`Decimal`)
 - [x] `DayKey` и `MonthKey`, тесты на 23:59 и 00:01 по Сеулу и на смену пояса
-- [ ] Модели SwiftData по ARCHITECTURE.md: `VersionedSchema`, план миграций
+- [x] Модели SwiftData по ARCHITECTURE.md: `VersionedSchema`, план миграций
 - [ ] `DiaryStore` и `LocalDiaryStore`: сохранить, изменить, мягко удалить, вернуть
 - [ ] Итоги дня. Цели с датой начала, старые дни держат старую цель
 - [ ] Итоги месяца, тесты на февраль и пустой месяц
