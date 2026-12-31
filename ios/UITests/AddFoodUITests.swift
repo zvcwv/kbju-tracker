@@ -89,4 +89,20 @@ final class AddFoodUITests: XCTestCase {
         screen.tap(screen.app.buttons["Сфотографировать этикетку"])
         screen.see("Сними таблицу с КБЖУ")
     }
+
+    func testEditDeleteAndUndo() {
+        let screen = Screen(self, demo: "day")
+        screen.tap(screen.row("Куриная грудка"))
+        screen.type("100", into: screen.app.textFields["Вес"], replacing: true)
+        screen.photo("edit")
+        screen.tap(screen.app.buttons["Сохранить"])
+        screen.see("Калории: 1462 из 2600")
+
+        screen.tap(screen.row("Куриная грудка"))
+        screen.tap(screen.app.buttons["Удалить запись"])
+        screen.see("Калории: 1297 из 2600")
+        screen.photo("undo")
+        screen.tap(screen.app.buttons["Вернуть"])
+        screen.see("Калории: 1462 из 2600")
+    }
 }
