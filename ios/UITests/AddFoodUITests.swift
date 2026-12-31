@@ -67,4 +67,26 @@ final class AddFoodUITests: XCTestCase {
         screen.tap(screen.app.buttons["Записать"])
         screen.see("Калории: 1900 из 2600")
     }
+
+    func testBarcodeByDigits() {
+        let screen = Screen(self, demo: "empty")
+        screen.photo("empty")
+        screen.openAdd("Штрихкод")
+        let digits = screen.app.textFields["Цифры под штрихкодом"]
+        screen.type("8801043014809", into: digits)
+        screen.tap(screen.app.buttons["Найти"])
+        screen.see("Из базы Open Food Facts")
+        screen.photo("barcode")
+        screen.app.navigationBars.buttons.firstMatch.tap()
+
+        // Верный код, но такого товара в базе нет.
+        screen.tap(digits)
+        digits.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 13))
+        digits.typeText("8801073110502")
+        screen.tap(screen.app.buttons["Найти"])
+        screen.see("Этого товара нет в базе")
+        screen.photo("not-found")
+        screen.tap(screen.app.buttons["Сфотографировать этикетку"])
+        screen.see("Сними таблицу с КБЖУ")
+    }
 }
