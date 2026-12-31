@@ -96,3 +96,37 @@ extension MealDraft.Dish {
         amountText = min(max(whole, 1), PortionLimits.maxAmount).shortText
     }
 }
+
+// MARK: Правка
+
+extension MealDraft.Dish {
+    /// Поля формы для правки этого блюда.
+    public var form: FoodForm {
+        var form = FoodForm(food)
+        form.amount = amountText
+        return form
+    }
+
+    /// Переносит правку из формы. Цифры изменил человек: источник теперь он.
+    /// Вернул прежние цифры: вернулся и прежний источник.
+    public mutating func apply(_ values: FoodForm.Values) {
+        if NameKey.make(values.name) != NameKey.make(food.name) { food.nameKo = nil }
+        food.name = values.name
+        food.unit = values.unit
+        food.per100 = values.per100
+        amountText = values.amount.shortText
+
+        let isSame =
+            values.per100 == origin.per100.roundedToHundredths && values.unit == origin.unit
+        food.source = isSame ? origin.source : .manual
+        food.sourceRef = isSame ? origin.sourceRef : nil
+        food.warnings = isSame ? origin.warnings : values.warnings
+    }
+}
+
+extension FoodForm.Values {
+    var warnings: [FoodWarning] {
+        (isKcalCalculated ? [.kcalCalculated] : [])
+            + (per100.hasEnergyMismatch ? [.energyMismatch] : [])
+    }
+}

@@ -107,4 +107,51 @@ struct MealDraftTests {
 
         #expect(dish.warnings == [.energyMismatch])
     }
+
+    // MARK: Правка цифр
+
+    private func edited(_ dish: MealDraft.Dish, _ change: (inout FoodForm) -> Void) throws
+        -> MealDraft.Dish
+    {
+        var form = dish.form
+        change(&form)
+        var dish = dish
+        dish.apply(try form.checked())
+        return dish
+    }
+
+    @Test func editedNumbersBecomeManual() throws {
+        let dish = try edited(draft(food()).dishes[0]) { $0.kcal = "140" }
+
+        #expect(dish.food.per100.kcal == 140)
+        #expect(dish.food.source == .manual)
+        #expect(dish.food.sourceRef == nil)
+    }
+
+    @Test func returnedNumbersReturnSource() throws {
+        let changed = try edited(draft(food(source: .label)).dishes[0]) { $0.kcal = "140" }
+        let returned = try edited(changed) { $0.kcal = "130" }
+
+        #expect(returned.food.source == .label)
+        #expect(returned.food.sourceRef == "ссылка")
+    }
+
+    @Test func renamingKeepsSourceButDropsKoreanName() throws {
+        let dish = try edited(draft(food()).dishes[0]) {
+            $0.name = "Булгур"
+            $0.amount = "150"
+        }
+
+        #expect(dish.food.name == "Булгур")
+        // Иначе «밥» запомнился бы как булгур.
+        #expect(dish.food.nameKo == nil)
+        #expect(dish.food.source == .aiEstimate)
+        #expect(dish.amountText == "150")
+    }
+
+    @Test func editedNumbersAreCheckedAgain() throws {
+        let dish = try edited(draft(food()).dishes[0]) { $0.kcal = "300" }
+
+        #expect(dish.warnings == [.energyMismatch])
+    }
 }
