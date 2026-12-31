@@ -83,3 +83,16 @@ public enum MealDraftError: Error, Equatable, LocalizedError {
         }
     }
 }
+
+// MARK: Граммы
+
+extension MealDraft.Dish {
+    /// Кнопки «−25 %» и «+25 %». Результат целый и остаётся в допустимых границах.
+    public mutating func changeAmount(byPercent percent: Decimal) {
+        guard let amount else { return }
+        var exact = amount * (100 + percent) / 100
+        var whole = Decimal()
+        NSDecimalRound(&whole, &exact, 0, .plain)
+        amountText = min(max(whole, 1), PortionLimits.maxAmount).shortText
+    }
+}

@@ -61,4 +61,50 @@ struct MealDraftTests {
         draft.dishes[0].isRemoved = true
         #expect(throws: MealDraftError.noDishes) { try draft.confirmed() }
     }
+
+    // MARK: Граммы
+
+    @Test func totalFollowsAmountWhileTyping() {
+        var draft = draft(food(), food("Курица", grams: 100, kcal: 165))
+        #expect(draft.total.kcal == 425)
+
+        draft.dishes[0].amountText = "100"
+        #expect(draft.total.kcal == 295)
+
+        // Поле стёрли, чтобы вписать новое число.
+        draft.dishes[0].amountText = ""
+        #expect(draft.total.kcal == 165)
+    }
+
+    @Test func quickButtonsChangeAmountByQuarter() {
+        var dish = draft(food(grams: 210)).dishes[0]
+
+        dish.changeAmount(byPercent: 25)
+        #expect(dish.amountText == "263")
+        dish.changeAmount(byPercent: -25)
+        #expect(dish.amountText == "197")
+    }
+
+    @Test func quickButtonsStayInsideLimits() {
+        var dish = draft(food()).dishes[0]
+
+        dish.amountText = "1"
+        dish.changeAmount(byPercent: -25)
+        #expect(dish.amountText == "1")
+        dish.amountText = "4900"
+        dish.changeAmount(byPercent: 25)
+        #expect(dish.amountText == "5000")
+        dish.amountText = "abc"
+        dish.changeAmount(byPercent: 25)
+        #expect(dish.amountText == "abc")
+    }
+
+    @Test func guessedAmountWarningGoesAwayAfterEdit() {
+        var dish = draft(food(warnings: [.gramsGuessed, .energyMismatch])).dishes[0]
+        #expect(dish.warnings == [.gramsGuessed, .energyMismatch])
+
+        dish.amountText = "150"
+
+        #expect(dish.warnings == [.energyMismatch])
+    }
 }
