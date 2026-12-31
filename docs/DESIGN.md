@@ -27,30 +27,10 @@
 - Карточки с едой непрозрачные, иначе цифры плохо читаются.
 - Стекло на стекло не кладём.
 - Несколько стеклянных элементов рядом: внутри `GlassEffectContainer`.
-- Кнопка «+» раскрывается в 4 действия через `glassEffectID` и `@Namespace`.
+- Кнопка «+» раскрывается в 4 действия через `glassEffectID` и `@Namespace`. У действий есть подписи: по одним значкам этикетку и штрихкод не отличить. Фон под меню бледнеет.
 - Стандартные `TabView`, `toolbar`, `sheet` получают стекло сами, не переписывать.
 
-```swift
-GlassEffectContainer(spacing: 16) {
-    if isOpen {
-        ForEach(AddAction.allCases) { action in
-            Button { open(action) } label: {
-                Image(systemName: action.icon).frame(width: 52, height: 52)
-            }
-            .glassEffect(.regular.interactive())
-            .glassEffectID(action.id, in: glass)
-            .accessibilityLabel(action.title)
-        }
-    }
-    Button { withAnimation(Motion.snappy) { isOpen.toggle() } } label: {
-        Image(systemName: "plus")
-            .rotationEffect(.degrees(isOpen ? 45 : 0))
-            .frame(width: 60, height: 60)
-    }
-    .glassEffect(.regular.tint(Theme.protein).interactive())
-    .glassEffectID("plus", in: glass)
-}
-```
+Код: `ios/Features/AddFood/AddMenu.swift`.
 
 ## Кольца
 
@@ -129,7 +109,7 @@ enum Motion {
 
 ## Состояния каждого экрана
 
-Загрузка, пусто, ошибка, без сети. Пустой день: «Что было на завтрак?» и кнопка камеры. Ошибка говорит, что делать дальше.
+Загрузка, пусто, ошибка, без сети. Пустой день: «Что было на завтрак?» и кнопка камеры. Удалённую запись 8 секунд можно вернуть. Ошибка говорит, что делать дальше.
 
 У экранов с распознаванием ещё два состояния:
 

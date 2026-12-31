@@ -86,7 +86,7 @@ Returns nil for anything else, so "12г" is not read as 12.
 
 - В v3.6 Open Food Facts поле `nutriments` пустое, КБЖУ в `nutrition.aggregated_set`.
 - Модель `gemini-3.5-flash` устарела, запросы уходят в `gemini-3.6-flash`. Подробности в `docs/AI_FOOD.md`.
-- Сканер штрихкода и камера в симуляторе не работают: нужен ввод кода цифрами и тестовые фото.
+- Сканер штрихкода и камера в симуляторе не работают (камера открывается, но не снимает). Там есть ввод кода цифрами и кнопка «Пример» вместо снимка.
 - Тесты Keychain могут падать без подписи приложения. Логику проверяй на `InMemorySecretStore`, сам Keychain в `make ios-check`.
 
 ## NOTES.md
