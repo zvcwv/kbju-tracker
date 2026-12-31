@@ -1,0 +1,55 @@
+import KBJUCore
+import SwiftUI
+
+/// Фото порции: снимок, вес с весов, «Распознать».
+struct PhotoView: View {
+    private let flow: AddFlow
+    @State private var store: PhotoStore
+    @FocusState private var isEditing: Bool
+
+    init(_ flow: AddFlow) {
+        self.flow = flow
+        _store = State(initialValue: PhotoStore(flow.dependencies))
+    }
+
+    var body: some View {
+        Form {
+            Section {
+                PhotoInput(
+                    image: store.image, hint: "Сними тарелку сверху",
+                    isDisabled: store.state == .running
+                ) { data in
+                    flow.run { await store.use(data) }
+                }
+            }
+            if store.image != nil {
+                Section {
+                    NumberField(title: "Вес с весов", unit: "г", text: $store.scaleWeight)
+                        .focused($isEditing)
+                } footer: {
+                    Text("Необязательно. Вес всей еды без тарелки: с ним цифры точнее.")
+                }
+            }
+            Section {
+                if store.image != nil {
+                    Button("Распознать", action: analyze)
+                        .disabled(store.state == .running)
+                }
+                RecognitionStatus(
+                    state: store.state, retry: analyze,
+                    openSettings: { flow.path.append(.settings) })
+                Button("Ввести вручную") { flow.enterManually(amount: store.scaleWeight) }
+            }
+        }
+        .themedForm()
+        .navigationTitle("Фото еды")
+        .keyboardDoneButton($isEditing)
+    }
+
+    private func analyze() {
+        isEditing = false
+        flow.run {
+            if let foods = await store.analyze() { flow.review(foods) }
+        }
+    }
+}
