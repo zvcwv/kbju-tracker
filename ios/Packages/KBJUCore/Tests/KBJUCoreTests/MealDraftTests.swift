@@ -186,4 +186,19 @@ struct MealDraftTests {
         #expect(result.suggestion?.barcode == nil)
         #expect(result.finalDraft?.origin == .recent)
     }
+
+    // MARK: Своё блюдо
+
+    @Test func handmadeDishHasNoSuggestion() throws {
+        var draft = draft()
+        let values = try FoodForm(food("Борщ", source: .manual, origin: .manual)).checked()
+        draft.add(values)
+
+        let result = try draft.confirmed()
+
+        #expect(result.count == 1)
+        #expect(result[0].suggestion == nil)
+        #expect(result[0].draft?.source == .manual)
+        #expect(result[0].draft?.origin == .manual)
+    }
 }

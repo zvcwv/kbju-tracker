@@ -150,3 +150,20 @@ extension MealDraft.Dish {
         food = new
     }
 }
+
+// MARK: Своё блюдо
+
+extension MealDraft {
+    /// Добавляет блюдо, вписанное руками.
+    public mutating func add(_ values: FoodForm.Values) {
+        let food = FoodSuggestion(
+            name: values.name, nameKo: nil, grams: values.amount, per100: values.per100,
+            unit: values.unit, source: .manual, origin: .manual, warnings: values.warnings)
+        dishes.append(Dish(food, isProposed: false))
+    }
+
+    /// Добавляет блюдо из истории.
+    public mutating func add(_ food: FoodSuggestion) {
+        dishes.append(Dish(food, isProposed: true))
+    }
+}
