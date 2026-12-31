@@ -24,7 +24,7 @@ struct TodayView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             case .loaded(let summary):
                 TodayContent(
-                    summary: summary, center: store.center,
+                    summary: summary, center: store.center, recent: store.recent,
                     tapRing: store.tapRing, open: { start = $0 }
                 )
                 .overlay { menuBackdrop }
@@ -73,6 +73,7 @@ struct TodayView: View {
 private struct TodayContent: View {
     let summary: DaySummary
     let center: RingCenter
+    let recent: [FoodSuggestion]
     let tapRing: () -> Void
     let open: (AddStart) -> Void
 
@@ -81,6 +82,7 @@ private struct TodayContent: View {
             VStack(spacing: Theme.spacing) {
                 header
                 ringsCard
+                if !recent.isEmpty { recentStrip }
                 if summary.entries.isEmpty {
                     empty
                 } else {
@@ -91,6 +93,31 @@ private struct TodayContent: View {
             .padding(.top, 8)
             // Последняя запись не должна прятаться под кнопкой «+».
             .padding(.bottom, 60 + 2 * Theme.spacing)
+        }
+    }
+
+    /// Повтор вчерашней еды: касание здесь и «Записать».
+    private var recentStrip: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Недавнее")
+                .font(.system(.headline, design: .rounded))
+                .foregroundStyle(Theme.ink)
+                .padding(.horizontal, 4)
+                .accessibilityAddTraits(.isHeader)
+            ScrollView(.horizontal) {
+                HStack(spacing: 10) {
+                    ForEach(recent) { food in
+                        Button {
+                            open(.food(food))
+                        } label: {
+                            RecentChip(food: food)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            .scrollIndicators(.hidden)
+            .scrollClipDisabled()
         }
     }
 
@@ -200,6 +227,31 @@ private struct LegendItem: View {
         }
         .font(.subheadline)
         .fixedSize()
+    }
+}
+
+private struct RecentChip: View {
+    let food: FoodSuggestion
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(food.name)
+                .fontWeight(.semibold)
+                .foregroundStyle(Theme.ink)
+                .lineLimit(1)
+            Text(
+                "\(food.grams.shortText) \(food.unit.title) · \(food.total.kcal.wholeText) ккал"
+            )
+            .monospacedDigit()
+            .foregroundStyle(Theme.inkSoft)
+        }
+        .font(.subheadline)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .frame(maxWidth: 220, alignment: .leading)
+        .background(Theme.surface, in: .rect(cornerRadius: 16))
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Открывает запись этого блюда")
     }
 }
 
