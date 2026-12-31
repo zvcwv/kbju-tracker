@@ -84,7 +84,8 @@ public struct ConfirmedFood: Sendable, Equatable {
         guard var draft else { return nil }
         draft.name = draft.name.trimmingCharacters(in: .whitespacesAndNewlines)
         draft.per100 = draft.per100.roundedToHundredths
-        if let suggestion, draft.source == suggestion.source,
+        // Другой продукт это замена, а не правка цифр: у него свой источник.
+        if let suggestion, draft.source == suggestion.source, draft.foodID == suggestion.foodID,
             draft.per100 != suggestion.per100.roundedToHundredths
         {
             draft.source = .manual

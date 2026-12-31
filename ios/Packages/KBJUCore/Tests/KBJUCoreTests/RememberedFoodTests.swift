@@ -99,4 +99,16 @@ struct RememberedFoodTests {
         #expect(ConfirmedFood(suggestion: food, draft: draft).finalDraft?.source == .manual)
         #expect(ConfirmedFood(suggestion: food, draft: nil).finalDraft == nil)
     }
+
+    /// Два блюда с оценкой модели: замена одного другим не делает цифры «Вручную».
+    @Test func dishReplacedFromHistoryKeepsItsSource() {
+        let guess = suggestion("Рис", kcal: 130, origin: .text)
+        var known = suggestion("Булгур", kcal: 340, origin: .text)
+        known.foodID = UUID()
+
+        let result = ConfirmedFood(
+            suggestion: guess, draft: known.draft(meal: .lunch, eatenAt: now))
+
+        #expect(result.finalDraft?.source == .aiEstimate)
+    }
 }
