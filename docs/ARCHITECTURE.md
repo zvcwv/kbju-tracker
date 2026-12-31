@@ -23,6 +23,8 @@ flowchart LR
 ## Папки
 
 ```text
+Makefile                     project, check, ios-check
+scripts/pick-simulator.py    выбирает симулятор для ios-check
 ios/
   project.yml                XcodeGen, .xcodeproj в git не лежит
   Config/

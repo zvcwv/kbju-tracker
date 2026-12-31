@@ -21,7 +21,7 @@
 - `ios/Packages/KBJUCore`: логика без UI и SwiftData, тесты идут на Mac
 - Сеть через `URLSession`. Сторонние библиотеки не добавлять без записи причины в `NOTES.md`.
 
-## Команды (создай их в фазе 0)
+## Команды
 
 - `make project`: XcodeGen создаёт `.xcodeproj`
 - `make check`: `swift format lint --strict` и тесты `KBJUCore`. Быстро, без симулятора и внешней сети. Пока пакета нет, только форматирование.

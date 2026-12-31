@@ -8,7 +8,7 @@
 
 - [👤] Xcode, XcodeGen и Apple ID в Xcode (шаги в PROMPT.md, раздел 1)
 - [x] Пустое приложение: `ios/project.yml`, `Config/Base.xcconfig` и `Local.example.xcconfig`, один экран с названием и версией, иконка-заглушка, один тест. Собирается и открывается в симуляторе, скриншот в `docs/screens/`
-- [ ] `Makefile`: `project`, `check`, `ios-check`. Симулятор выбирается сам, имя модели не зашито
+- [x] `Makefile`: `project`, `check`, `ios-check`. Симулятор выбирается сам, имя модели не зашито
 - [ ] `docs/RUN_ON_IPHONE.md`: подпись бесплатным Apple ID, режим разработчика, доверие сертификату, что делать через 7 дней, частые ошибки
 - [👤] Поставить приложение на свой iPhone и открыть его
 
