@@ -5,6 +5,7 @@ import Foundation
 enum GeminiPrompt {
     static let version = "1"
     static let maxFrequentFoods = 15
+    static let maxMessageLength = 1000
 
     static func instructions(for kind: AnalysisKind) -> String {
         switch kind {

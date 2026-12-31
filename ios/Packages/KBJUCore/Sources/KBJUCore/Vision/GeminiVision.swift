@@ -51,9 +51,13 @@ public struct GeminiVision: FoodVision {
     public func parseText(
         _ message: String, frequentFoods: [String]
     ) async throws(VisionError) -> Analysis<TextResult> {
-        try await analyze(
+        let message = message.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Пустой запрос только потратил бы лимит.
+        if message.isEmpty { return Analysis(id: UUID(), result: TextResult(items: [])) }
+        let cut = message.prefix(GeminiPrompt.maxMessageLength)
+        return try await analyze(
             .text,
-            input: [text(GeminiPrompt.frequentFoods(frequentFoods)), text("Message: \(message)")])
+            input: [text(GeminiPrompt.frequentFoods(frequentFoods)), text("Message: \(cut)")])
     }
 
     /// Кнопка «Проверить» в настройках. Спрашивает описание модели, еду не распознаёт.
@@ -74,7 +78,7 @@ public struct GeminiVision: FoodVision {
         ["type": "image", "mime_type": "image/jpeg", "data": image.jpeg.base64EncodedString()]
     }
 
-    private func analyze<Result: Decodable>(
+    private func analyze<Result: CheckedResult>(
         _ kind: AnalysisKind, input: [[String: String]]
     ) async throws(VisionError) -> Analysis<Result> {
         guard let stored = try? secrets.read(.geminiKey), let key = GeminiKey.cleaned(stored)
@@ -125,7 +129,7 @@ public struct GeminiVision: FoodVision {
     // MARK: - Ответ
 
     /// Одна попытка и одна строка в журнале.
-    private func send<Result: Decodable>(
+    private func send<Result: CheckedResult>(
         _ request: URLRequest, _ kind: AnalysisKind
     ) async throws(VisionError) -> Analysis<Result> {
         let id = UUID()
@@ -159,7 +163,7 @@ public struct GeminiVision: FoodVision {
         return Analysis(id: id, result: result)
     }
 
-    private func parse<Result: Decodable>(_ envelope: Envelope) throws(VisionError) -> Result {
+    private func parse<Result: CheckedResult>(_ envelope: Envelope) throws(VisionError) -> Result {
         if let code = envelope.errors?.first?.code {
             throw GeminiErrors.error(status: 0, code: code, now: now())
         }
@@ -169,7 +173,7 @@ public struct GeminiVision: FoodVision {
             let text = output.content?.filter({ $0.type == "text" }).compactMap(\.text).joined(),
             let result = try? Self.decoder.decode(Result.self, from: Data(text.utf8))
         else { throw .badResponse }
-        return result
+        return try result.checked()
     }
 
     private func error(status: Int, data: Data) -> VisionError {
