@@ -58,6 +58,24 @@ extension LocalDiaryStore {
         return food
     }
 
+    /// Поправили КБЖУ в старой записи: в следующий раз берём исправленное.
+    /// Другие записи не меняются, у каждой своя копия цифр.
+    func correctFood(from old: EntryRecord, to new: EntryRecord) throws {
+        guard old.per100 != new.per100, let id = new.foodID, let row = try foodRow(id) else {
+            return
+        }
+        var food = try row.record()
+        // Блюдо переименовали: это уже другой продукт.
+        let names = [food.name, food.nameKo].compactMap(\.self).map(NameKey.make)
+        guard food.per100 != new.per100, names.contains(NameKey.make(new.name)) else { return }
+        food.per100 = new.per100
+        food.basis = new.unit
+        food.source = new.source
+        food.sourceRef = new.sourceRef
+        food.updatedAt = new.updatedAt
+        row.update(from: food)
+    }
+
     private func foodRow(_ id: UUID) throws -> SchemaV1.Food? {
         try context.fetch(FetchDescriptor<SchemaV1.Food>(predicate: #Predicate { $0.id == id }))
             .first

@@ -66,6 +66,35 @@ struct FoodMemoryTests {
         #expect(try store.makeBackup(appVersion: "").corrections.count == 1)
     }
 
+    /// Ошибку заметили уже после записи.
+    @Test func correctionInSavedEntryIsRemembered() throws {
+        let store = try makeStore(clock)
+        try store.confirm([confirmed(suggestion())])
+        var draft = EntryDraft(try #require(try store.day(today).entries.first))
+
+        draft.grams = 100
+        try store.save(draft)
+        #expect(try store.remembered(names: ["рис"])?.food.per100.kcal == 130)
+
+        draft.per100.kcal = 150
+        draft.source = .manual
+        try store.save(draft)
+        #expect(try store.remembered(names: ["рис"])?.food.per100.kcal == 150)
+        #expect(try store.remembered(names: ["рис"])?.food.source == .manual)
+    }
+
+    @Test func renamedSavedEntryKeepsOldFood() throws {
+        let store = try makeStore(clock)
+        try store.confirm([confirmed(suggestion())])
+        var draft = EntryDraft(try #require(try store.day(today).entries.first))
+
+        draft.name = "Булгур"
+        draft.per100.kcal = 340
+        try store.save(draft)
+
+        #expect(try store.remembered(names: ["рис"])?.food.per100.kcal == 130)
+    }
+
     @Test func correctingProductKeepsPastEntries() throws {
         let store = try makeStore(clock)
         try store.confirm([confirmed(suggestion())])

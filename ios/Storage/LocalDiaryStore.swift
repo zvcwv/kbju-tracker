@@ -26,6 +26,7 @@ final class LocalDiaryStore: DiaryStore {
             draft: draft, previous: row?.record(), now: now(), timeZone: timeZone())
         try commit {
             if let row {
+                try correctFood(from: try row.record(), to: record)
                 row.update(from: record)
             } else {
                 context.insert(SchemaV1.Entry(record))
