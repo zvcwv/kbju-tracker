@@ -1,7 +1,7 @@
 # KBJU Tracker
 
 [![check](https://github.com/zvcwv/kbju-tracker/actions/workflows/check.yml/badge.svg)](https://github.com/zvcwv/kbju-tracker/actions/workflows/check.yml)
-![Phase 3 of 7 done](https://img.shields.io/badge/status-phase%203%20of%207%20done-2F6BFF)
+![Phase 4 of 7 done](https://img.shields.io/badge/status-phase%204%20of%207%20done-2F6BFF)
 ![iOS 26+](https://img.shields.io/badge/iOS-26%2B-171A1F)
 ![Swift 6](https://img.shields.io/badge/Swift-6-FF7A45)
 ![No third-party dependencies](https://img.shields.io/badge/dependencies-none-55C2FF)
@@ -13,16 +13,18 @@ KBJU (КБЖУ) is the Russian abbreviation for calories, protein, fat and carbs
 > [!IMPORTANT]
 > ### 📍 Where the project is now
 >
-> **✅ Phase 3 is done and committed** (January 1, 2027). The app has a Today screen, settings, and backup export and import.
+> **✅ Phase 4 is done and committed** (January 1, 2027). You can add food by photo, label, barcode, text or by hand, then edit it, delete it and undo the deletion.
 >
-> **⏭️ Next: phase 4, adding food.** The recognition logic is written and tested, but the app has no screens for it yet, so **you can't add food in the app today**.
+> **⏭️ Next: phase 5, month and weight.**
+>
+> **Not verified yet:** the camera and barcode scanner on a real iPhone, and live Gemini answers. So far recognition has only run on recorded and fake responses.
 >
 > The full task list is in [TODO.md](TODO.md).
 
 <p align="center">
   <img src="docs/screens/today.png" width="230" alt="Today screen: calorie and protein rings, carb and fat bars, meals of the day">
-  <img src="docs/screens/settings.png" width="230" alt="Settings: goals, recognition, diary backup">
-  <img src="docs/screens/import.png" width="230" alt="Import preview: five entries will be added">
+  <img src="docs/screens/menu.png" width="230" alt="Add menu: text and recent, barcode, label, meal photo">
+  <img src="docs/screens/confirm.png" width="230" alt="Confirmation: rice, 200 g, 260 kcal, marked as approximate">
 </p>
 
 <p align="center"><sub>Demo data. The interface is in Russian.</sub></p>
@@ -60,16 +62,17 @@ Version 1 is free to run and has no server:
 | Daily goals; past days keep the goal they had | ✅ | ✅ |
 | Gemini key: save, check, delete | ✅ | ✅ |
 | Backup: JSON export and import with a preview | ✅ | ✅ |
-| Meal photo, with optional kitchen scale weight | ✅ | Phase 4 |
-| Nutrition label photo | ✅ | Phase 4 |
-| Free text in Russian, Korean or both | ✅ | Phase 4 |
-| Barcode lookup | ✅ | Phase 4 |
-| Manual entry | ✅ | Phase 4 |
-| Recent foods and history search | ✅ | Phase 4 |
+| Meal photo, with optional kitchen scale weight | ✅ | ✅ |
+| Nutrition label photo | ✅ | ✅ |
+| Free text in Russian, Korean or both | ✅ | ✅ |
+| Barcode lookup | ✅ | ✅ |
+| Manual entry | ✅ | ✅ |
+| Recent foods in two taps, history search | ✅ | ✅ |
+| Edit an entry, delete it, undo | ✅ | ✅ |
 | Month summary, weight, goal advice, CSV export | ✅ | Phase 5 |
 | Photo queue for when there is no connection | – | Phase 7 |
 
-"Logic" means the code is written and covered by tests. Gemini has only been tested on responses built from its documentation, **not on live requests yet**. The Open Food Facts parser is tested on real recorded responses.
+"Logic" means the code is written and covered by tests. The camera and scanner screens exist but haven't been tried on a real iPhone. Gemini has only been tested on responses built from its documentation, **not on live requests yet**. The Open Food Facts parser is tested on real recorded responses.
 
 ## How it works
 
@@ -106,9 +109,13 @@ Recognition produces suggestions, not diary entries. An entry is created only af
 
 Fix the calories of a dish once and the next time the app uses your number. Past entries don't change, because each entry stores its own copy of the values. The usual portion is the median of the last five, so one holiday dinner doesn't shift it.
 
+### Repeating a meal takes two taps
+
+Recent foods are on the Today screen with their usual portion: tap one, then tap save.
+
 ### Labels: the app asks instead of guessing
 
-Korean packages may list values per 100 g, per serving or per package. If the basis or the weight is unclear, the app asks. Fields that can't be read stay empty instead of being filled with a guess.
+Korean packages may list values per 100 g, per serving or per package. If the basis or the weight is unclear, the app asks. Fields that can't be read stay empty: you copy the number from the package and the app converts it.
 
 ### Every answer is checked
 
@@ -139,14 +146,12 @@ The diary must not depend on AI, so manual entry is always the way out.
 
 | Situation | What the app does |
 |---|---|
-| Free daily limit used up | Says when it resets, in your time zone |
+| Free daily limit used up | Says when it resets, in your time zone; what you typed moves to manual entry |
 | Gemini overloaded | Retries once after 2 seconds, then shows an error |
 | Wrong key | Explains that a new key may need a minute to start working |
 | No connection | History, goals and backup still work, as do products scanned before |
 | Product not in the database | Suggests taking a photo of the label |
 | Database doesn't open | Shows an error, offers to save a copy of the files, never deletes them |
-
-This table describes the design. The recognition screens arrive in phase 4.
 
 ## Backup
 
@@ -184,7 +189,7 @@ Screens display, stores decide, `DiaryStore` saves. Screens only know protocols,
 ```text
 ios/
   App/                 entry point, tabs, dependency assembly, demo mode
-  Features/            Today and Settings screens with their stores
+  Features/            Today, AddFood and Settings screens with their stores
   DesignSystem/        colours, animations, rings, animated headings
   Storage/             SwiftData models and the diary store
   Tests/  UITests/     tests that run in the simulator
@@ -221,7 +226,7 @@ Choose an iPhone simulator and press Run. No key or account is needed.
 --demo=day
 ```
 
-Other values are `full`, `empty` and `broken`.
+Other values are `full`, `empty`, `limit` (daily limit used up), `nokey`, `label` (unclear label) and `broken`. The simulator has no working camera, so photo screens there have a sample picture button.
 
 **On your iPhone.** A free Apple ID is enough. Copy the example config and fill in your team and bundle ID:
 
@@ -237,9 +242,9 @@ The file is ignored by git. With a free Apple ID the app has to be run from Xcod
 
 | Command | What it does | Tests |
 |---|---|---:|
-| `make check` | Formatting and logic, on the Mac, in seconds | 192 |
-| `make ios-check` | App and database, in the simulator | 66 |
-| `make ui-check` | Whole screens, in the simulator, a few minutes | 5 |
+| `make check` | Formatting and logic, on the Mac, in seconds | 226 |
+| `make ios-check` | App and database, in the simulator | 93 |
+| `make ui-check` | Whole screens, in the simulator, a few minutes | 13 |
 
 Tests never call Gemini or Open Food Facts. One UI test exports the diary through the real Files dialog, opens an empty database, imports the file and compares the totals.
 
@@ -252,9 +257,9 @@ Tests never call Gemini or Open Food Facts. One UI test exports the diary throug
 | 0 | Empty app running on an iPhone | ✅ Done |
 | 1 | Diary, goals, weight and backup logic | ✅ Done |
 | 2 | Recognition, labels, barcodes, food memory | ✅ Done |
-| **3** | **Today screen, settings, export and import** | **✅ Done, project is here** |
-| 4 | Adding food: camera, label, barcode, text, manual | ⏭️ Next |
-| 5 | Month calendar and weight chart | Planned |
+| 3 | Today screen, settings, export and import | ✅ Done |
+| **4** | **Adding food: camera, label, barcode, text, manual** | **✅ Done, project is here** |
+| 5 | Month calendar and weight chart | ⏭️ Next |
 | 6 | Animations and accessibility | Planned |
 | 7 | Offline photo queue, version 1 release | Planned |
 
