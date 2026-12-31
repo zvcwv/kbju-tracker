@@ -105,4 +105,33 @@ final class AddFoodUITests: XCTestCase {
         screen.tap(screen.app.buttons["Вернуть"])
         screen.see("Калории: 1462 из 2600")
     }
+
+    func testPhotoWithScaleWeight() {
+        let screen = Screen(self, demo: "empty")
+        screen.openAdd("Фото еды")
+        // Камеры в симуляторе нет, вместо неё нарисованная тарелка.
+        screen.tap(screen.app.buttons["Пример"])
+        screen.type("300", into: screen.app.textFields["Вес с весов"])
+        screen.photo("photo")
+        screen.tap(screen.app.buttons["Распознать"])
+        screen.see("390 ккал")
+        screen.tap(screen.app.buttons["Записать"])
+        screen.see("Калории: 390 из 2600")
+    }
+
+    func testLabelAsksWhatItCannotRead() {
+        let screen = Screen(self, demo: "label")
+        screen.openAdd("Этикетка")
+        screen.tap(screen.app.buttons["Пример"])
+        screen.tap(screen.app.buttons["Прочитать"])
+        screen.see("На что указаны цифры?")
+        screen.photo("label")
+        screen.tap(screen.app.buttons["На одну порцию"])
+        screen.see("Сколько в одной порции?")
+        screen.type("120", into: screen.app.textFields["Вес"])
+        screen.tap(screen.app.buttons["Дальше"])
+        screen.see("С этикетки")
+        screen.tap(screen.app.buttons["Записать"])
+        screen.see("Калории: 505 из 2600")
+    }
 }
