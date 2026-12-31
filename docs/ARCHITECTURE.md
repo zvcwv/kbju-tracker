@@ -74,8 +74,18 @@ protocol DiaryStore {
     func restore(_ id: UUID) throws
     func day(_ key: DayKey) throws -> DaySummary
     func month(_ key: MonthKey) throws -> MonthSummary
+    func setGoal(_ target: Nutrition) throws          // действует с сегодняшнего дня
+    func setWeight(_ kg: Decimal, on day: DayKey) throws
+    func weights(from: DayKey, to: DayKey) throws -> [WeightRecord]
+    func goalAdvice() throws -> GoalAdvice
+    func makeBackup(appVersion: String) throws -> Backup
+    func previewImport(_ backup: Backup) throws -> BackupMerge
+    func importBackup(_ backup: Backup) throws -> BackupMerge
+    func exportCSV() throws -> String
 }
 ```
+
+Наружу `DiaryStore` отдаёт простые структуры (`EntryRecord`, `GoalRecord` и другие), а не объекты SwiftData. Те же структуры лежат в бэкапе. Правила записи (проверки, `dayKey`, время правки) живут в `EntryRecord` внутри `KBJUCore`, поэтому тестируются без симулятора.
 
 | Протокол | Версия 1 | Для тестов и превью | Версия 2 |
 |---|---|---|---|
@@ -119,10 +129,11 @@ protocol DiaryStore {
 - `meal`: `breakfast`, `lunch`, `dinner`, `snack`
 - Все граммы, ккал и КБЖУ: `Decimal`. Дробные константы создавай из строки: `Decimal(string: "2.7")`, потому что литерал `2.7` проходит через `Double`.
 - Проверки `grams > 0` и КБЖУ `>= 0` делает `DiaryStore`: в SwiftData нет CHECK.
+- Числа округляются до сотых, время до миллисекунд. Тогда база и JSON возвращают ровно то, что записали.
 
 ### День записи
 
-`dayKey` это строка `YYYY-MM-DD`. Она считается один раз, при сохранении, из `eatenAt` и часового пояса телефона. Пользователь поменял время записи: `dayKey` пересчитывается. Часовой пояс и «сейчас» передаются в код параметрами, а не берутся внутри. В тестах обязательны 23:59 и 00:01 по Сеулу.
+`dayKey` это строка `YYYY-MM-DD`. Она считается один раз, при сохранении, из `eatenAt` и часового пояса телефона. Пользователь поменял время записи: `dayKey` пересчитывается. Поменял только граммы или название: день остаётся, даже если телефон уже в другом поясе. Часовой пояс и «сейчас» передаются в код параметрами, а не берутся внутри. В тестах обязательны 23:59 и 00:01 по Сеулу.
 
 ### Миграции
 

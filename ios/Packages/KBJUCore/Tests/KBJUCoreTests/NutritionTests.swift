@@ -66,4 +66,13 @@ struct NutritionTests {
         #expect(Nutrition.zero.isValid)
         #expect(!Nutrition(kcal: 1, proteinG: 0, carbsG: 0, fatG: -1).isValid)
     }
+
+    @Test func goalNumbersAreRounded() {
+        let target = Nutrition(
+            kcal: dec("2600.004"), proteinG: dec("120.005"), carbsG: dec("1.999"), fatG: 70)
+
+        #expect(
+            target.roundedToHundredths
+                == Nutrition(kcal: 2600, proteinG: dec("120.01"), carbsG: 2, fatG: 70))
+    }
 }
