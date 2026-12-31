@@ -77,4 +77,18 @@ public struct ConfirmedFood: Sendable, Equatable {
         self.suggestion = suggestion
         self.draft = draft
     }
+
+    /// Черновик, готовый к записи. Цифры поправил человек: источник теперь он, а не модель.
+    public var finalDraft: EntryDraft? {
+        guard var draft else { return nil }
+        draft.name = draft.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        draft.per100 = draft.per100.roundedToHundredths
+        if let suggestion, draft.source == suggestion.source,
+            draft.per100 != suggestion.per100.roundedToHundredths
+        {
+            draft.source = .manual
+            draft.sourceRef = nil
+        }
+        return draft
+    }
 }

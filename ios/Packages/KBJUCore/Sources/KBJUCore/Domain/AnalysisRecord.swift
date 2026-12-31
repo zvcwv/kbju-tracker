@@ -32,3 +32,11 @@ public struct AnalysisRecord: Sendable, Equatable, Identifiable {
         self.createdAt = createdAt
     }
 }
+
+/// Журнал запросов к модели. По нему видно, сколько лимита потрачено.
+@MainActor
+public protocol AnalysisJournal {
+    func add(_ record: AnalysisRecord) throws
+    /// Запросы за текущие сутки лимита Gemini.
+    func requestsToday() throws -> Int
+}

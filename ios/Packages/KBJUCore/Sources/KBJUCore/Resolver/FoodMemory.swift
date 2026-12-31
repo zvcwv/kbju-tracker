@@ -21,7 +21,53 @@ public protocol FoodMemory {
     func cache(_ product: CatalogProduct) throws -> FoodRecord
 }
 
+/// История еды для быстрых повторов и подсказок модели.
+@MainActor
+public protocol FoodHistory {
+    /// Последнее съеденное, каждое блюдо один раз.
+    func recentFoods(limit: Int) throws -> [FoodSuggestion]
+    /// Названия самых частых блюд: они уходят в запрос к модели.
+    func frequentFoods(limit: Int) throws -> [String]
+    /// Совпадения при наборе текста. Работает без сети.
+    func searchFoods(_ text: String) throws -> [FoodSuggestion]
+}
+
 extension FoodRecord {
+    /// Продукт, который останется в памяти после «Записать»: прежний, исправленный или новый.
+    ///
+    /// Скан узнаёт продукт по штрихкоду, остальное по названию. Поэтому «Курица», которую
+    /// переименовали в «Индейку», становится новым продуктом, а курица не портится.
+    public static func remembered(
+        _ draft: EntryDraft, suggestion: FoodSuggestion?, byID: FoodRecord?,
+        byBarcode: FoodRecord?, byName: FoodRecord?, now: Date
+    ) -> FoodRecord {
+        let isScan = suggestion?.origin == .barcode || suggestion?.origin == .label
+        let code = isScan ? suggestion?.barcode : nil
+        let sameName = byID.flatMap { food in
+            [food.name, food.nameKo].compactMap(\.self).map(NameKey.make)
+                .contains(NameKey.make(draft.name)) ? food : nil
+        }
+        // Продукт со штрихкодом по одному названию не трогаем: «Молоко» бывает разным.
+        let sameNameWithoutCode = byName?.barcode == nil ? byName : nil
+        let existing = code == nil ? sameName ?? sameNameWithoutCode : byBarcode
+
+        guard var food = existing else {
+            return FoodRecord(
+                id: UUID(), name: draft.name, nameKo: draft.nameKo, barcode: code?.digits,
+                basis: suggestion?.unit ?? .g, per100: draft.per100,
+                packageAmount: suggestion?.packageAmount, source: draft.source,
+                sourceRef: draft.sourceRef, updatedAt: now)
+        }
+        if code != nil { food.name = draft.name }
+        if food.per100 != draft.per100 {
+            food.per100 = draft.per100
+            food.source = draft.source
+            food.sourceRef = draft.sourceRef
+        }
+        if food != existing { food.updatedAt = now }
+        return food
+    }
+
     public init(_ product: CatalogProduct, id: UUID, now: Date) {
         self.init(
             id: id, name: product.name, nameKo: product.nameKo, barcode: product.barcode.digits,
@@ -83,7 +129,8 @@ extension CorrectionRecord {
             return nil
         }
         self.init(
-            id: UUID(), analysisID: analysisID, itemIndex: suggestion.itemIndex,
+            // Тот же номер, что у блюда: повторное нажатие не создаст второе исправление.
+            id: suggestion.id, analysisID: analysisID, itemIndex: suggestion.itemIndex,
             predictedJSON: predictedJSON, finalJSON: finalJSON, createdAt: now)
     }
 

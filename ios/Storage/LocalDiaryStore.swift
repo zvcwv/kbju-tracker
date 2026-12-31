@@ -5,7 +5,7 @@ import SwiftData
 /// Дневник в SwiftData. Правила записи живут в `EntryRecord`, тут только чтение и сохранение.
 @MainActor
 final class LocalDiaryStore: DiaryStore {
-    // Не private: бэкап лежит в отдельном файле.
+    // Не private: бэкап и память о еде лежат в отдельных файлах.
     let context: ModelContext
     let now: () -> Date
     let timeZone: () -> TimeZone
@@ -139,7 +139,7 @@ final class LocalDiaryStore: DiaryStore {
         }
     }
 
-    private func entryRow(_ id: UUID) throws -> SchemaV1.Entry? {
+    func entryRow(_ id: UUID) throws -> SchemaV1.Entry? {
         try context.fetch(FetchDescriptor<SchemaV1.Entry>(predicate: #Predicate { $0.id == id }))
             .first
     }
