@@ -22,4 +22,36 @@ final class AddFoodUITests: XCTestCase {
         screen.see("Калории: 1952 из 2600")
         screen.photo("after")
     }
+
+    func testManualEntryAfterLimit() {
+        let screen = Screen(self, demo: "limit")
+        screen.see("Калории: 1627 из 2600")
+        screen.openAdd("Текст и недавнее")
+        screen.type("борщ 300 г", into: screen.app.textFields["Что ты съел"])
+        screen.tap(screen.app.buttons["Распознать"])
+        screen.see("Бесплатный лимит на сегодня кончился. Обновится завтра в 17:00.")
+        screen.photo("limit")
+        screen.tap(screen.app.buttons["Ввести вручную"])
+        // Введённое переехало в форму.
+        XCTAssertEqual(screen.app.textFields["Название"].value as? String, "борщ")
+        XCTAssertEqual(screen.app.textFields["Вес"].value as? String, "300")
+        screen.type("50", into: screen.app.textFields["Калории"])
+        screen.photo("manual")
+        screen.tap(screen.app.buttons["Дальше"])
+        screen.tap(screen.app.buttons["Записать"])
+        screen.see("Калории: 1777 из 2600")
+    }
+
+    func testMissingKeyLeadsToSettingsAndBack() {
+        let screen = Screen(self, demo: "nokey")
+        screen.openAdd("Текст и недавнее")
+        screen.type("рис", into: screen.app.textFields["Что ты съел"])
+        screen.tap(screen.app.buttons["Распознать"])
+        screen.see("Добавь ключ Gemini в настройках")
+        screen.tap(screen.app.buttons["Открыть настройки"])
+        screen.see("их могут читать люди")
+        screen.app.navigationBars.buttons.firstMatch.tap()
+        screen.see("Добавь ключ Gemini в настройках")
+        XCTAssertEqual(screen.app.textFields["Что ты съел"].value as? String, "рис")
+    }
 }
