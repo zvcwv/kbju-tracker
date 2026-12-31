@@ -11,4 +11,10 @@ public protocol DiaryStore {
     func day(_ key: DayKey) throws -> DaySummary
     /// Новая цель действует с сегодняшнего дня. Прошлые дни держат старую.
     func setGoal(_ target: Nutrition) throws
+    func month(_ key: MonthKey) throws -> MonthSummary
+    /// Вес за день. Второе значение за тот же день заменяет первое.
+    func setWeight(_ kg: Decimal, on day: DayKey) throws
+    /// Взвешивания по порядку дней, границы входят.
+    func weights(from: DayKey, to: DayKey) throws -> [WeightRecord]
+    func goalAdvice() throws -> GoalAdvice
 }

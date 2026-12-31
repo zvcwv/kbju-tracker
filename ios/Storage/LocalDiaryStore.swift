@@ -71,6 +71,55 @@ final class LocalDiaryStore: DiaryStore {
         }
     }
 
+    func month(_ key: MonthKey) throws -> MonthSummary {
+        // Дни это строки вида 2026-12-31, поэтому сравнение строк совпадает с порядком дней.
+        let first = "\(key)-01"
+        let last = "\(key)-31"
+        let rows = try context.fetch(
+            FetchDescriptor<SchemaV1.Entry>(
+                predicate: #Predicate {
+                    $0.dayKey >= first && $0.dayKey <= last && $0.deletedAt == nil
+                }))
+        return MonthSummary(
+            month: key, entries: try rows.map { try $0.record() }, goals: try goals(),
+            today: today())
+    }
+
+    func setWeight(_ kg: Decimal, on day: DayKey) throws {
+        guard WeightRecord.isValid(kg: kg) else { throw DiaryError.wrongWeight }
+        let text = day.description
+        let row = try context.fetch(
+            FetchDescriptor<SchemaV1.Weight>(predicate: #Predicate { $0.dayKey == text })
+        ).first
+        let record = WeightRecord(
+            id: row?.id ?? UUID(), dayKey: day, kg: kg.roundedToHundredths,
+            updatedAt: now().roundedToMilliseconds)
+        try commit {
+            if let row {
+                row.update(from: record)
+            } else {
+                context.insert(SchemaV1.Weight(record))
+            }
+        }
+    }
+
+    func weights(from: DayKey, to: DayKey) throws -> [WeightRecord] {
+        let first = from.description
+        let last = to.description
+        return try context.fetch(
+            FetchDescriptor<SchemaV1.Weight>(
+                predicate: #Predicate { $0.dayKey >= first && $0.dayKey <= last },
+                sortBy: [SortDescriptor(\.dayKey)])
+        ).map { try $0.record() }
+    }
+
+    func goalAdvice() throws -> GoalAdvice {
+        let today = today()
+        return GoalAdvice.make(
+            weights: try weights(from: today.adding(days: -13), to: today), today: today,
+            goalChangedOn: try goals().map(\.validFrom).max())
+    }
+
     private func goals() throws -> [GoalRecord] {
         try context.fetch(FetchDescriptor<SchemaV1.Goal>()).map { try $0.record() }
     }

@@ -188,6 +188,49 @@ struct LocalDiaryStoreTests {
         #expect(try store.day(today).goal == GoalRecord.defaultTarget)
     }
 
+    @Test func monthCollectsOnlyItsOwnLiveEntries() throws {
+        let store = try makeStore(clock)
+        let deleted = riceDraft(eatenAt: "2026-12-15T12:00:00+09:00")
+        try store.save(deleted)
+        try store.delete(deleted.id)
+        try store.save(riceDraft(eatenAt: "2026-11-30T23:59:00+09:00"))
+        try store.save(riceDraft(eatenAt: "2026-12-01T00:01:00+09:00"))
+        try store.save(riceDraft(eatenAt: "2026-12-31T23:59:00+09:00"))
+        try store.save(riceDraft(eatenAt: "2027-01-01T00:01:00+09:00"))
+
+        let summary = try store.month(today.month)
+
+        #expect(summary.days.count == 31)
+        #expect(summary.days.filter { $0.entryCount > 0 }.map(\.day.day) == [1, 31])
+        #expect(summary.averageKcal == 260)
+    }
+
+    @Test func secondWeightReplacesFirst() throws {
+        let store = try makeStore(clock)
+        try store.setWeight(70, on: today)
+        try store.setWeight(71, on: today)
+        try store.setWeight(69, on: dayKey("2026-12-01"))
+
+        let weights = try store.weights(from: dayKey("2026-12-01"), to: today)
+
+        #expect(weights.map(\.kg) == [69, 71])
+        #expect(try store.weights(from: dayKey("2026-12-02"), to: today).count == 1)
+        #expect(throws: DiaryError.wrongWeight) { try store.setWeight(7, on: today) }
+    }
+
+    @Test func adviceUsesWeightsAndGoalDate() throws {
+        let store = try makeStore(clock)
+        #expect(try store.goalAdvice() == .notEnoughData)
+
+        for offset in 0..<14 {
+            try store.setWeight(70, on: today.adding(days: -offset))
+        }
+        #expect(try store.goalAdvice() == .raiseKcal(by: 150))
+
+        try store.setGoal(target(2750))
+        #expect(try store.goalAdvice() == .tooEarly)
+    }
+
     private func target(_ kcal: Decimal) -> Nutrition {
         Nutrition(kcal: kcal, proteinG: 120, carbsG: 370, fatG: 70)
     }
