@@ -14,6 +14,9 @@ final class TodayStore {
     private(set) var state = State.loading
     private(set) var center = RingCenter.remaining
     private(set) var recent: [FoodSuggestion] = []
+    /// Только что удалённая запись: её можно вернуть.
+    private(set) var deleted: EntryRecord?
+    private(set) var error: String?
 
     private let diary: any DiaryStore
     private let history: any FoodHistory
@@ -40,5 +43,40 @@ final class TodayStore {
 
     func tapRing() {
         center = center.next
+    }
+
+    func delete(_ id: UUID) {
+        guard case .loaded(let day) = state,
+            let entry = day.entries.first(where: { $0.id == id })
+        else { return }
+        attempt {
+            try diary.delete(id)
+            deleted = entry
+        }
+    }
+
+    func undoDelete() {
+        guard let entry = deleted else { return }
+        attempt {
+            try diary.restore(entry.id)
+            deleted = nil
+        }
+    }
+
+    func forgetDeleted() {
+        deleted = nil
+    }
+
+    func clearError() {
+        error = nil
+    }
+
+    private func attempt(_ change: () throws -> Void) {
+        do {
+            try change()
+            load()
+        } catch {
+            self.error = error.localizedDescription
+        }
     }
 }

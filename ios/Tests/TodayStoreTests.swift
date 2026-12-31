@@ -60,4 +60,21 @@ struct TodayStoreTests {
 
         #expect(store.recent.map(\.name) == ["Рис"])
     }
+
+    @Test func deletionCanBeUndone() throws {
+        let diary = try makeStore(clock)
+        let draft = riceDraft()
+        try diary.save(draft)
+        let store = todayStore(diary)
+        store.load()
+
+        store.delete(draft.id)
+        #expect(try diary.day(dayKey("2026-12-31")).entries.isEmpty)
+        #expect(store.deleted?.name == "Рис")
+
+        store.undoDelete()
+        #expect(store.deleted == nil)
+        #expect(store.state == .loaded(try diary.day(dayKey("2026-12-31"))))
+        #expect(try diary.day(dayKey("2026-12-31")).entries.count == 1)
+    }
 }
