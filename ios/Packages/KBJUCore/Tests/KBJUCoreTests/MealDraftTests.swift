@@ -201,4 +201,21 @@ struct MealDraftTests {
         #expect(result[0].draft?.source == .manual)
         #expect(result[0].draft?.origin == .manual)
     }
+
+    // MARK: Правка записи
+
+    @Test func savedEntryOpensForEditing() throws {
+        let entry = try EntryRecord(
+            draft: food(foodID: UUID()).draft(meal: .dinner, eatenAt: now), previous: nil,
+            now: now, timeZone: .gmt)
+        var draft = MealDraft(entry)
+        #expect(try draft.edited() == EntryDraft(entry))
+
+        draft.dishes[0].amountText = "50"
+        draft.meal = .snack
+
+        #expect(try draft.edited().id == entry.id)
+        #expect(try draft.edited().grams == 50)
+        #expect(try draft.edited().meal == .snack)
+    }
 }

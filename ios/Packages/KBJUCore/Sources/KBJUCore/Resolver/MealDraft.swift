@@ -167,3 +167,24 @@ extension MealDraft {
         dishes.append(Dish(food, isProposed: true))
     }
 }
+
+// MARK: Правка записи
+
+extension MealDraft {
+    /// Открывает уже сделанную запись. Номер прежний, поэтому второй записи не будет.
+    public init(_ entry: EntryRecord) {
+        let food = FoodSuggestion(
+            id: entry.id, name: entry.name, nameKo: entry.nameKo, grams: entry.grams,
+            per100: entry.per100, unit: entry.unit, source: entry.source,
+            sourceRef: entry.sourceRef, origin: entry.origin, foodID: entry.foodID,
+            warnings: entry.per100.hasEnergyMismatch ? [.energyMismatch] : [],
+            analysisID: entry.analysisID)
+        self.init([food], meal: entry.meal, eatenAt: entry.eatenAt)
+    }
+
+    /// Исправленная запись для `DiaryStore.save`.
+    public func edited() throws(MealDraftError) -> EntryDraft {
+        guard let dish = visible.first else { throw .noDishes }
+        return try entryDraft(dish)
+    }
+}
