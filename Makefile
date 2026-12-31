@@ -1,6 +1,9 @@
 .PHONY: project check ios-check
 
 CORE := ios/Packages/KBJUCore
+# Папка .build пакета сюда не входит: там сгенерированный код.
+SWIFT_DIRS := $(wildcard ios/App ios/Storage ios/DesignSystem ios/Features ios/Tests ios/UITests \
+	$(CORE)/Package.swift $(CORE)/Sources $(CORE)/Tests)
 
 # Создаёт ios/KBJU.xcodeproj из ios/project.yml
 project:
@@ -8,9 +11,8 @@ project:
 
 # Быстрая проверка: форматирование и тесты логики, без симулятора
 check:
-	swift format lint --strict --recursive ios/App ios/Tests $(wildcard ios/Packages)
-	@if [ -f $(CORE)/Package.swift ]; then swift test --package-path $(CORE); \
-	else echo "KBJUCore ещё нет, тесты пакета пропущены"; fi
+	swift format lint --strict --recursive $(SWIFT_DIRS)
+	swift test --package-path $(CORE)
 
 # Сборка и тесты в симуляторе
 ios-check: project

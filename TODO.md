@@ -16,7 +16,7 @@
 
 ## Фаза 1. Дневник на телефоне
 
-- [ ] Пакет `KBJUCore`, его тесты входят в `make check`
+- [x] Пакет `KBJUCore`, его тесты входят в `make check`
 - [ ] `Nutrition`: пересчёт на граммы, проверка энергии (`Decimal`)
 - [ ] `DayKey` и `MonthKey`, тесты на 23:59 и 00:01 по Сеулу и на смену пояса
 - [ ] Модели SwiftData по ARCHITECTURE.md: `VersionedSchema`, план миграций

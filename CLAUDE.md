@@ -24,7 +24,7 @@
 ## Команды
 
 - `make project`: XcodeGen создаёт `.xcodeproj`
-- `make check`: `swift format lint --strict` и тесты `KBJUCore`. Быстро, без симулятора и внешней сети. Пока пакета нет, только форматирование.
+- `make check`: `swift format lint --strict` и тесты `KBJUCore`. Быстро, без симулятора и внешней сети.
 - `make ios-check`: сборка и тесты в симуляторе
 - `make eval`: качество распознавания на реальных фото. **Тратит дневной лимит Gemini, запускает только пользователь.**
 
