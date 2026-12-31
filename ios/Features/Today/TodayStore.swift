@@ -13,12 +13,17 @@ final class TodayStore {
 
     private(set) var state = State.loading
     private(set) var center = RingCenter.remaining
+    private(set) var recent: [FoodSuggestion] = []
 
     private let diary: any DiaryStore
+    private let history: any FoodHistory
     private let today: () -> DayKey
 
-    init(diary: any DiaryStore, today: @escaping () -> DayKey) {
+    init(
+        diary: any DiaryStore, history: any FoodHistory, today: @escaping () -> DayKey
+    ) {
         self.diary = diary
+        self.history = history
         self.today = today
     }
 
@@ -29,6 +34,8 @@ final class TodayStore {
         } catch {
             state = .failed(error.localizedDescription)
         }
+        // Недавнее это удобство: не прочиталось, день всё равно виден.
+        recent = (try? history.recentFoods(limit: 8)) ?? []
     }
 
     func tapRing() {

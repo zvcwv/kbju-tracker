@@ -7,7 +7,9 @@ struct TodayView: View {
 
     init(_ dependencies: Dependencies) {
         _store = State(
-            initialValue: TodayStore(diary: dependencies.diary, today: { dependencies.today }))
+            initialValue: TodayStore(
+                diary: dependencies.diary, history: dependencies.history,
+                today: { dependencies.today }))
     }
 
     var body: some View {

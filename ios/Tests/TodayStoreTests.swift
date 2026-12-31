@@ -10,7 +10,7 @@ struct TodayStoreTests {
 
     private func todayStore(_ diary: LocalDiaryStore) -> TodayStore {
         TodayStore(
-            diary: diary,
+            diary: diary, history: diary,
             today: { [clock] in DayKey(date: clock.now, timeZone: clock.timeZone) })
     }
 
@@ -49,5 +49,15 @@ struct TodayStoreTests {
         store.tapRing()
 
         #expect(store.center == .eaten)
+    }
+
+    @Test func recentFoodsAreOffered() throws {
+        let diary = try makeStore(clock)
+        try diary.confirm([ConfirmedFood(suggestion: nil, draft: riceDraft())])
+        let store = todayStore(diary)
+
+        store.load()
+
+        #expect(store.recent.map(\.name) == ["Рис"])
     }
 }
