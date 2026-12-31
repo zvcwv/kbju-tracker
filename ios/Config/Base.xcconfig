@@ -1,0 +1,15 @@
+// Общие настройки сборки. Личные значения лежат в Local.xcconfig, его нет в git.
+
+// Для симулятора этого хватает. На iPhone нужен свой id и команда из Local.xcconfig.
+APP_BUNDLE_ID = com.example.kbju
+DEVELOPMENT_TEAM =
+OFF_CONTACT =
+
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+
+SWIFT_VERSION = 6.0
+CODE_SIGN_STYLE = Automatic
+
+// Знак вопроса: файла может не быть. Строка последняя, чтобы личные значения победили.
+#include? "Local.xcconfig"

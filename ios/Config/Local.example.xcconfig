@@ -1,0 +1,13 @@
+// Образец. Скопируй этот файл в Local.xcconfig и впиши свои значения:
+//   cp ios/Config/Local.example.xcconfig ios/Config/Local.xcconfig
+// Local.xcconfig не попадает в git. Ключ Gemini сюда не пиши: он вводится в приложении.
+
+// Team ID, 10 букв и цифр. Где взять: docs/RUN_ON_IPHONE.md, шаг 2.
+DEVELOPMENT_TEAM = XXXXXXXXXX
+
+// Любой уникальный id латиницей. Не меняй его потом: iPhone посчитает это другим приложением
+// с пустым дневником.
+APP_BUNDLE_ID = com.example.yourname.kbju
+
+// Почта для Open Food Facts: база просит указывать контакт в запросах. Нужна с фазы 2.
+OFF_CONTACT =
