@@ -25,13 +25,14 @@ struct TodayView: View {
             case .loaded(let summary):
                 TodayContent(
                     summary: summary, center: store.center, recent: store.recent,
-                    tapRing: store.tapRing, open: { start = $0 }
+                    tapRing: store.tapRing, open: { start = $0 }, delete: store.delete
                 )
                 .overlay { menuBackdrop }
                 .overlay(alignment: .bottomTrailing) {
                     AddMenu(isOpen: $isMenuOpen) { start = $0 }
                         .padding(Theme.spacing)
                 }
+                .overlay(alignment: .bottomLeading) { undoBar }
             case .failed(let message):
                 ContentUnavailableView {
                     Label("Не удалось прочитать день", systemImage: "exclamationmark.triangle")
@@ -56,6 +57,15 @@ struct TodayView: View {
         .sheet(item: $start, onDismiss: store.load) { start in
             AddFoodView(start, dependencies, delete: store.delete)
         }
+        .alert(
+            "Не получилось",
+            isPresented: Binding(
+                get: { store.error != nil }, set: { if !$0 { store.clearError() } })
+        ) {
+            Button("Понятно") {}
+        } message: {
+            Text(store.error ?? "")
+        }
     }
 
     /// Под раскрытым меню экран бледнеет, касание мимо закрывает меню.
@@ -68,6 +78,26 @@ struct TodayView: View {
         }
     }
 
+    @ViewBuilder private var undoBar: some View {
+        if let entry = store.deleted, !isMenuOpen {
+            HStack(spacing: 12) {
+                Text("Удалено: \(entry.name)").lineLimit(1)
+                Button("Вернуть") { withAnimation(Motion.snappy) { store.undoDelete() } }
+                    .fontWeight(.semibold)
+            }
+            .padding(.horizontal, 20)
+            .frame(minHeight: 52)
+            .glassEffect(.regular.interactive())
+            .padding(.leading, Theme.spacing)
+            .padding(.trailing, 60 + 2 * Theme.spacing)
+            .padding(.bottom, 20)
+            .task(id: entry.id) {
+                try? await Task.sleep(for: .seconds(8))
+                guard !Task.isCancelled else { return }
+                withAnimation(Motion.snappy) { store.forgetDeleted() }
+            }
+        }
+    }
 }
 
 private struct TodayContent: View {
@@ -76,6 +106,7 @@ private struct TodayContent: View {
     let recent: [FoodSuggestion]
     let tapRing: () -> Void
     let open: (AddStart) -> Void
+    let delete: (UUID) -> Void
 
     var body: some View {
         ScrollView {
@@ -86,7 +117,9 @@ private struct TodayContent: View {
                 if summary.entries.isEmpty {
                     empty
                 } else {
-                    ForEach(summary.meals) { MealCard(group: $0) }
+                    ForEach(summary.meals) { group in
+                        MealCard(group: group, open: open, delete: delete)
+                    }
                 }
             }
             .padding(.horizontal, Theme.spacing)
@@ -258,6 +291,8 @@ private struct RecentChip: View {
 /// Один приём пищи: заголовок с суммой и блюда.
 private struct MealCard: View {
     let group: DaySummary.MealGroup
+    let open: (AddStart) -> Void
+    let delete: (UUID) -> Void
 
     var body: some View {
         VStack(spacing: 14) {
@@ -273,7 +308,18 @@ private struct MealCard: View {
 
             ForEach(group.entries) { entry in
                 Divider()
-                EntryRow(entry: entry)
+                Button {
+                    open(.entry(entry))
+                } label: {
+                    EntryRow(entry: entry).contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .contextMenu {
+                    Button("Изменить", systemImage: "pencil") { open(.entry(entry)) }
+                    Button("Удалить", systemImage: "trash", role: .destructive) {
+                        withAnimation(Motion.snappy) { delete(entry.id) }
+                    }
+                }
             }
         }
         .card()
