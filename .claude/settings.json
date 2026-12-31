@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(make check)",
+      "Bash(make ios-check)",
+      "Bash(make dev)",
+      "Bash(uv sync *)",
+      "Bash(xcodegen generate *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)"
+    ],
+    "deny": [
+      "Read(./backend/.env)",
+      "Edit(./backend/.env)",
+      "Bash(make eval *)",
+      "Bash(make eval)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(sudo *)"
+    ]
+  }
+}

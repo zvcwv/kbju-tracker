@@ -1,0 +1,177 @@
+# Архитектура
+
+Версия 1 работает целиком на iPhone. Своего сервера нет, дневник лежит в SwiftData. Наружу приложение ходит только в Gemini API и Open Food Facts. Серверная версия отложена, её документы в `docs/v2/`.
+
+```mermaid
+flowchart LR
+  subgraph iPhone
+    UI[SwiftUI экраны] --> Store[Stores]
+    Store --> D[DiaryStore] --> Local[(SwiftData)]
+    Store --> R[FoodResolver]
+    R --> Local
+    Store --> V[FoodVision]
+    R --> C[ProductCatalog]
+    Store --> B[Backup JSON]
+    B --> Local
+    K[Keychain] --> V
+  end
+  V -->|HTTPS + ключ пользователя| Gemini[Gemini API]
+  C -->|HTTPS| OFF[Open Food Facts]
+  B <--> Files[Файлы / iCloud Drive]
+```
+
+## Папки
+
+```text
+ios/
+  project.yml                XcodeGen, .xcodeproj в git не лежит
+  Config/
+    Base.xcconfig            в git, подключает Local.xcconfig, если он есть
+    Local.example.xcconfig   в git, образец
+    Local.xcconfig           НЕ в git: команда подписи, bundle id, контакт для OFF
+  App/                       вход, навигация, сборка зависимостей
+  Storage/                   модели SwiftData, LocalDiaryStore, миграции
+  DesignSystem/              Theme, Motion, ProgressRing, KineticText
+  Features/                  Today, AddFood, Confirm, Month, Settings
+  Tests/                     тесты приложения и хранилища, идут в симуляторе
+  UITests/
+  Packages/KBJUCore/         логика без UI, тесты идут на Mac за секунды
+    Sources/KBJUCore/
+      Domain/                Nutrition, DayKey, GoalAdvice, MonthSummary
+      Vision/                FoodVision, FakeVision, GeminiVision, схемы, ошибки
+      Catalog/               ProductCatalog, OpenFoodFacts, FakeCatalog
+      Resolver/              FoodResolver
+      Backup/                формат файла, чтение, проверка, слияние
+      Secrets/               SecretStore, KeychainStore, InMemorySecretStore
+    Sources/kbju-eval/       программа для make eval
+    Tests/KBJUCoreTests/     тесты и Fixtures/ с записанными ответами
+```
+
+`KBJUCore` не импортирует SwiftUI и SwiftData. Поэтому `make check` не запускает симулятор.
+
+## Протоколы
+
+Через них в версии 2 подключится сервер. Экраны знают только протоколы.
+
+```swift
+protocol FoodVision: Sendable {
+    func analyzePhoto(_ image: PreparedImage, frequentFoods: [String]) async throws(VisionError) -> PhotoResult
+    func readLabel(_ image: PreparedImage) async throws(VisionError) -> LabelResult
+    func parseText(_ text: String, frequentFoods: [String]) async throws(VisionError) -> TextResult
+}
+
+protocol ProductCatalog: Sendable {
+    /// nil: товара нет в базе. Ошибка: база недоступна. Это разные случаи для пользователя.
+    func product(barcode: String) async throws -> CatalogProduct?
+}
+
+@MainActor
+protocol DiaryStore {
+    func save(_ draft: EntryDraft) throws
+    func delete(_ id: UUID) throws
+    func restore(_ id: UUID) throws
+    func day(_ key: DayKey) throws -> DaySummary
+    func month(_ key: MonthKey) throws -> MonthSummary
+}
+```
+
+| Протокол | Версия 1 | Для тестов и превью | Версия 2 |
+|---|---|---|---|
+| `FoodVision` | `GeminiVision` | `FakeVision` | `BackendVision` → FastAPI |
+| `ProductCatalog` | `OpenFoodFacts` | `FakeCatalog` | `BackendCatalog` → FastAPI |
+| `DiaryStore` | `LocalDiaryStore` (SwiftData) | он же, база в памяти | он же плюс `SyncEngine` |
+| `SecretStore` | `KeychainStore` | `InMemorySecretStore` | хранит ещё и токен сервера |
+
+Сигнатуры могут уточниться при реализации. Не меняется правило: **экран не знает, кто за протоколом**, а все изменения дневника идут через `DiaryStore`, чтобы `updatedAt`, `dayKey` и мягкое удаление ставились в одном месте.
+
+## Главные решения
+
+| № | Решение | Почему |
+|---|---|---|
+| 1 | Сначала без сервера | Бесплатно, Mac не должен быть включён, дневник работает без сети |
+| 2 | Анализ и запись разделены | ИИ ошибается. В дневник идёт только подтверждённое. |
+| 3 | В записи лежит копия КБЖУ | Поправил продукт, а прошлые дни не изменились |
+| 4 | Ккал считает код, а не ИИ | Модель даёт блюдо и граммы, арифметику делает `Nutrition` |
+| 5 | UUID создаёт телефон, у записей есть `updatedAt` и `deletedAt` | Нужно для импорта без дублей сейчас и для синхронизации потом |
+| 6 | Ключ Gemini вводит пользователь, он лежит в Keychain | Ключ в коде можно достать из приложения и из git |
+| 7 | Обычный REST через `URLSession`, без SDK | Два запроса не стоят зависимости |
+| 8 | Цели хранятся с датой начала | История не пересчитывается по новой цели |
+| 9 | День записи сохраняется, а не вычисляется | Сменил часовой пояс, а прошлые дни остались на месте |
+| 10 | JSON-бэкап в версии 1 | Данные живут на одном телефоне, другой копии нет |
+
+## Модели SwiftData
+
+| Модель | Поля |
+|---|---|
+| `Entry` | id (UUID, unique), name, nameKo?, grams, kcal100, protein100, carbs100, fat100, kcal, proteinG, carbsG, fatG, source, sourceRef?, origin, meal, eatenAt, dayKey, foodID?, analysisID?, createdAt, updatedAt, deletedAt? |
+| `Goal` | id, kcal, proteinG, carbsG, fatG, validFrom (dayKey, unique), updatedAt |
+| `Food` | id, name, nameKo?, barcode?, basis (`g`/`ml`), kcal100, protein100, carbs100, fat100, packageAmount?, source, sourceRef?, updatedAt |
+| `FoodAlias` | id, alias (нормализованный, unique), foodID, defaultGrams, recentGrams (до 5), uses, lastUsedAt, updatedAt |
+| `Weight` | id, dayKey (unique), kg, updatedAt |
+| `AnalysisLog` | id, kind, model, promptVersion, status, inputTokens?, outputTokens?, latencyMs, createdAt |
+| `Correction` | id, analysisID, itemIndex, predictedJSON, finalJSON, createdAt |
+| `PendingPhoto` | id, kind, fileName, totalGrams?, createdAt |
+
+- `source`: `label`, `off`, `ai_estimate`, `manual`. В версии 2 добавятся `mfds` и `web`, поэтому незнакомое значение при чтении не роняет приложение.
+- `origin`: `photo`, `label`, `barcode`, `text`, `recent`, `manual`
+- `meal`: `breakfast`, `lunch`, `dinner`, `snack`
+- Все граммы, ккал и КБЖУ: `Decimal`. Дробные константы создавай из строки: `Decimal(string: "2.7")`, потому что литерал `2.7` проходит через `Double`.
+- Проверки `grams > 0` и КБЖУ `>= 0` делает `DiaryStore`: в SwiftData нет CHECK.
+
+### День записи
+
+`dayKey` это строка `YYYY-MM-DD`. Она считается один раз, при сохранении, из `eatenAt` и часового пояса телефона. Пользователь поменял время записи: `dayKey` пересчитывается. Часовой пояс и «сейчас» передаются в код параметрами, а не берутся внутри. В тестах обязательны 23:59 и 00:01 по Сеулу.
+
+### Миграции
+
+Единственная копия дневника лежит на телефоне, поэтому схема с первого дня версионная: `VersionedSchema` и `SchemaMigrationPlan`. Как только приложение с дневником встало на iPhone, `SchemaV1` не меняется: для правок заводится `SchemaV2` и тест миграции на базе от старой версии. База не открылась: показать ошибку и предложить экспорт, **никогда не удалять файл базы молча**.
+
+## Бэкап в JSON
+
+- Файл `kbju-backup-YYYY-MM-DD.json`, сохраняется через системное окно «Файлы».
+- Внутри: `format` = `kbju-backup`, `formatVersion` = 1, `exportedAt`, `appVersion` и массивы `entries` (вместе с удалёнными), `goals`, `foods`, `aliases`, `weights`, `corrections`.
+- **Ключа Gemini, фото и журнала `AnalysisLog` в файле нет.**
+- Даты в ISO 8601 с поясом, UUID строками, числа без потери точности: тест «экспорт → импорт → экспорт» даёт те же данные.
+
+Импорт:
+
+1. Прочитать и проверить весь файл до первой записи в базу. Ошибка: ничего не изменилось, показать причину.
+2. `formatVersion` новее известной: отказ с текстом «Файл из более новой версии приложения».
+3. Показать, сколько записей добавится, обновится и останется как есть. Ждать подтверждения.
+4. Слить по `id`: побеждает более поздний `updatedAt`. Для `Goal`, `Weight` и `FoodAlias` ключ это `validFrom`, `dayKey` и `alias`. Повторный импорт того же файла ничего не меняет.
+5. Сохранить одной операцией. Сбой: откатить всё.
+
+Импорт в пустое приложение это восстановление. Режима «удалить всё и заменить» нет. Последний экспорт старше 7 дней: спокойная строка-напоминание в настройках.
+
+## Без сети и без лимита
+
+| Действие | Нет сети | Лимит Gemini кончился |
+|---|---|---|
+| Дневник, месяц, вес, цели, бэкап | Работает | Работает |
+| Недавнее и ручной ввод | Работает | Работает |
+| Штрихкод | Только товары, которые уже сканировали | Работает |
+| Фото, этикетка | Снимок ждёт в очереди | Понятная ошибка, ручной ввод |
+| Текст | Поиск по своей истории, ручной ввод | То же самое |
+
+Очередь фото: снимок лежит в папке приложения, на «Сегодня» карточка «Распознаю, когда появится связь». После анализа пользователь подтверждает блюда, снимок удаляется. Лимит и сеть это разные ошибки: при кончившемся лимите очередь сама не повторяет запросы.
+
+## Безопасность и приватность
+
+- Ключ Gemini: только Keychain, `kSecAttrAccessibleWhenUnlockedThisDeviceOnly`. Не в `UserDefaults`, не в SwiftData, не в бэкапе, не в логах, не в git.
+- Ключ уходит в заголовке `x-goog-api-key` и только на `generativelanguage.googleapis.com`. В адресе запроса его нет.
+- Ключ в приложении допустим, потому что это личная сборка и свой ключ. Google не советует держать ключи в клиенте для публичных приложений. Перед App Store нужен сервер из версии 2.
+- **На бесплатном тарифе Google использует запросы и ответы для улучшения своих продуктов, их могут читать люди.** Приложение говорит об этом до первого ввода ключа. Вес, цели и дневник в Gemini не уходят, только снимок или текст еды и названия частых блюд.
+- Перед отправкой снимок пережимается, EXIF и геометка удаляются.
+- В логах нет фото, ключа и текста еды.
+
+## Переход на версию 2
+
+| Захотел | Что меняется |
+|---|---|
+| Свой сервер | `BackendVision`, `BackendCatalog` и `SyncEngine`. Экраны не меняются. |
+| Перенести дневник | Сервер принимает JSON-бэкап версии 1 |
+| Другую модель зрения | Новый класс, который реализует `FoodVision` |
+| Свою модель | Датасет уже копится в `Correction` |
+| Друзей и App Store | Сервер, вход через Apple, ключ ИИ только на сервере |
+
+Схема БД, контракт API и правила синхронизации: `docs/v2/`.
