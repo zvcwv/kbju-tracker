@@ -78,4 +78,13 @@ public struct Nutrition: Codable, Sendable, Equatable {
     public var isValid: Bool {
         [kcal, proteinG, carbsG, fatG].allSatisfy { !$0.isNaN && $0 >= 0 }
     }
+
+    public var roundedToHundredths: Nutrition {
+        Nutrition(
+            kcal: kcal.roundedToHundredths,
+            proteinG: proteinG.roundedToHundredths,
+            carbsG: carbsG.roundedToHundredths,
+            fatG: fatG.roundedToHundredths
+        )
+    }
 }

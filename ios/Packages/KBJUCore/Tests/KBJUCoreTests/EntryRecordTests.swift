@@ -103,7 +103,9 @@ struct EntryRecordTests {
     }
 
     @Test func everyErrorHasText() {
-        for error in [DiaryError.emptyName, .wrongGrams, .wrongNutrition, .wrongWeight, .notFound] {
+        for error in [
+            DiaryError.emptyName, .wrongGrams, .wrongNutrition, .wrongGoal, .wrongWeight, .notFound,
+        ] {
             #expect(error.errorDescription?.isEmpty == false)
         }
     }

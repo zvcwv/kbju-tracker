@@ -155,4 +155,40 @@ struct LocalDiaryStoreTests {
         let reopened = try makeStore(clock, container: DiaryDatabase.open(at: url))
         #expect(try reopened.day(today).entries.map(\.id) == [draft.id])
     }
+
+    @Test func dayHasTotalAndDefaultGoal() throws {
+        let store = try makeStore(clock)
+        try store.save(riceDraft(grams: 200))
+        try store.save(riceDraft(grams: 100))
+
+        let summary = try store.day(today)
+
+        #expect(summary.total.kcal == 390)
+        #expect(summary.goal == GoalRecord.defaultTarget)
+    }
+
+    @Test func newGoalDoesNotChangePastDays() throws {
+        let store = try makeStore(clock)
+        try store.setGoal(target(2700))
+
+        clock.now = moment("2027-01-05T09:00:00+09:00")
+        try store.setGoal(target(2800))
+        try store.setGoal(target(2850))
+
+        #expect(try store.day(dayKey("2026-12-30")).goal == GoalRecord.defaultTarget)
+        #expect(try store.day(today).goal.kcal == 2700)
+        #expect(try store.day(dayKey("2027-01-04")).goal.kcal == 2700)
+        #expect(try store.day(dayKey("2027-01-05")).goal.kcal == 2850)
+    }
+
+    @Test func wrongGoalIsRejected() throws {
+        let store = try makeStore(clock)
+
+        #expect(throws: DiaryError.wrongGoal) { try store.setGoal(target(0)) }
+        #expect(try store.day(today).goal == GoalRecord.defaultTarget)
+    }
+
+    private func target(_ kcal: Decimal) -> Nutrition {
+        Nutrition(kcal: kcal, proteinG: 120, carbsG: 370, fatG: 70)
+    }
 }

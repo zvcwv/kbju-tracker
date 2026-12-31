@@ -149,13 +149,14 @@ public struct EntryRecord: Codable, Sendable, Equatable, Identifiable {
 }
 
 public enum DiaryError: Error, Equatable, LocalizedError {
-    case emptyName, wrongGrams, wrongNutrition, wrongWeight, notFound
+    case emptyName, wrongGrams, wrongNutrition, wrongGoal, wrongWeight, notFound
 
     public var errorDescription: String? {
         switch self {
         case .emptyName: "Впиши название"
         case .wrongGrams: "Граммы должны быть больше нуля"
         case .wrongNutrition: "Калории и БЖУ не могут быть меньше нуля"
+        case .wrongGoal: "Калории и белок в цели должны быть больше нуля"
         case .wrongWeight: "Вес должен быть от 20 до 400 кг"
         case .notFound: "Запись не найдена. Возможно, её уже удалили."
         }

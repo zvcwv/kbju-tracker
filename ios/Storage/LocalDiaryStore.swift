@@ -46,7 +46,37 @@ final class LocalDiaryStore: DiaryStore {
             FetchDescriptor<SchemaV1.Entry>(
                 predicate: #Predicate { $0.dayKey == text && $0.deletedAt == nil },
                 sortBy: [SortDescriptor(\.eatenAt), SortDescriptor(\.createdAt)]))
-        return DaySummary(day: key, entries: try rows.map { try $0.record() })
+        return DaySummary(
+            day: key, entries: try rows.map { try $0.record() },
+            goal: try goals().target(on: key))
+    }
+
+    func setGoal(_ target: Nutrition) throws {
+        let target = target.roundedToHundredths
+        guard GoalRecord.isValid(target) else { throw DiaryError.wrongGoal }
+        let today = today()
+        let text = today.description
+        let row = try context.fetch(
+            FetchDescriptor<SchemaV1.Goal>(predicate: #Predicate { $0.validFrom == text })
+        ).first
+        let record = GoalRecord(
+            id: row?.id ?? UUID(), target: target, validFrom: today,
+            updatedAt: now().roundedToMilliseconds)
+        try commit {
+            if let row {
+                row.update(from: record)
+            } else {
+                context.insert(SchemaV1.Goal(record))
+            }
+        }
+    }
+
+    private func goals() throws -> [GoalRecord] {
+        try context.fetch(FetchDescriptor<SchemaV1.Goal>()).map { try $0.record() }
+    }
+
+    private func today() -> DayKey {
+        DayKey(date: now(), timeZone: timeZone())
     }
 
     private func setDeleted(_ id: UUID, _ isDeleted: Bool) throws {
