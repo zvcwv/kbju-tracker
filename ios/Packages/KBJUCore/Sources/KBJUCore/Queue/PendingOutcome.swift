@@ -12,6 +12,15 @@ public enum PendingOutcome: Codable, Sendable, Equatable {
 }
 
 extension PendingOutcome {
+    /// Ответ без еды проверять незачем.
+    public init(_ answer: Analysis<PhotoResult>) {
+        self = answer.result.items.isEmpty ? .stopped("На снимке не видно еды") : .photo(answer)
+    }
+
+    public init(_ answer: Analysis<LabelResult>) {
+        self = .label(answer)
+    }
+
     /// Что делать после ошибки. `nil`: снимок ждёт дальше.
     init?(_ error: VisionError, now: Date, timeZone: TimeZone) {
         if case .dailyLimit(let resetsAt) = error {

@@ -6,7 +6,7 @@ import Observation
 @MainActor
 @Observable
 public final class PhotoQueue {
-    public struct Item: Identifiable, Equatable {
+    public struct Item: Identifiable, Equatable, Sendable {
         public let photo: PendingPhoto
         public fileprivate(set) var outcome: PendingOutcome?
         public fileprivate(set) var isRunning = false
@@ -163,11 +163,10 @@ public final class PhotoQueue {
         do {
             switch photo.kind {
             case .photo:
-                let answer = try await vision().analyzePhoto(image, frequentFoods: frequentFoods())
-                return answer.result.items.isEmpty
-                    ? .stopped("На снимке не видно еды") : .photo(answer)
+                return PendingOutcome(
+                    try await vision().analyzePhoto(image, frequentFoods: frequentFoods()))
             case .label:
-                return .label(try await vision().readLabel(image))
+                return PendingOutcome(try await vision().readLabel(image))
             }
         } catch {
             return PendingOutcome(error, now: now(), timeZone: timeZone())
