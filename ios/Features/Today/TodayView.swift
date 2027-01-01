@@ -247,6 +247,8 @@ private struct TodayContent: View {
                 }
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
+                // Крупнее внутрь кольца не влезает. Те же цифры есть под кольцами.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             }
             .frame(maxWidth: 260)
             .contentShape(.circle)
@@ -314,6 +316,8 @@ private struct LegendItem: View {
 
 private struct RecentChip: View {
     let food: FoodSuggestion
+    /// Растёт вместе со шрифтом, иначе от названия останется одно слово.
+    @ScaledMetric(relativeTo: .subheadline) private var maxWidth = 220.0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -330,7 +334,7 @@ private struct RecentChip: View {
         .font(.subheadline)
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .frame(maxWidth: 220, alignment: .leading)
+        .frame(maxWidth: maxWidth, alignment: .leading)
         .background(Theme.surface, in: .rect(cornerRadius: 16))
         .accessibilityElement(children: .combine)
         .accessibilityHint("Открывает запись этого блюда")
@@ -379,9 +383,16 @@ private struct MealCard: View {
 
 struct EntryRow: View {
     let entry: EntryRecord
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
+        // Крупный шрифт в две колонки не влезает: цифры встают под название.
+        let isLarge = textSize.isAccessibilitySize
+        let layout =
+            isLarge
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 3))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+        layout {
             VStack(alignment: .leading, spacing: 3) {
                 Text(entry.name).foregroundStyle(Theme.ink)
                 // Источник виден всегда: оценку модели нельзя принять за точную цифру.
@@ -389,8 +400,8 @@ struct EntryRow: View {
                     .font(.subheadline)
                     .foregroundStyle(Theme.inkSoft)
             }
-            Spacer(minLength: 0)
-            VStack(alignment: .trailing, spacing: 3) {
+            if !isLarge { Spacer(minLength: 0) }
+            VStack(alignment: isLarge ? .leading : .trailing, spacing: 3) {
                 Text("\(entry.total.kcal.wholeText) ккал")
                     .fontWeight(.semibold)
                     .foregroundStyle(Theme.ink)
@@ -401,6 +412,7 @@ struct EntryRow: View {
             .monospacedDigit()
             .fixedSize()
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 }

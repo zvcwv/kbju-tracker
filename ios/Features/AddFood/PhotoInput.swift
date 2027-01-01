@@ -16,6 +16,7 @@ struct PhotoInput: View {
     @State private var isDenied = false
     @State private var wasOpened = false
     @State private var picked: PhotosPickerItem?
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         VStack(spacing: 14) {
@@ -35,7 +36,10 @@ struct PhotoInput: View {
                     .foregroundStyle(Theme.inkSoft)
                     .frame(maxWidth: .infinity, minHeight: 140)
             }
-            HStack(spacing: 12) {
+            let buttons =
+                textSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+            buttons {
                 if CameraPicker.isAvailable {
                     Button(image == nil ? "Снять" : "Переснять", systemImage: "camera") {
                         openCamera()

@@ -102,6 +102,8 @@ struct ConfirmView: View {
                 .disabled(store.draft.visible.isEmpty)
             }
         }
+        // Крупнее панель заняла бы пол-экрана, а «Записать» рвалось бы на слоги.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
         .background(Theme.surface)
@@ -116,6 +118,7 @@ private struct DishCard: View {
     let edit: () -> Void
     @State private var isSliding = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -146,10 +149,13 @@ private struct DishCard: View {
 
             NumberField(title: "Вес", unit: unit, text: $dish.amountText)
             slider
-            HStack {
+            let portion =
+                textSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+            portion {
                 Button("−25 %") { dish.changeAmount(byPercent: -25) }
                 Button("+25 %") { dish.changeAmount(byPercent: 25) }
-                Spacer(minLength: 0)
+                if !textSize.isAccessibilitySize { Spacer(minLength: 0) }
                 if let range = dish.food.gramsRange, range.lowerBound < range.upperBound {
                     Text(
                         "похоже на \(range.lowerBound.wholeText)–\(range.upperBound.wholeText) \(unit)"

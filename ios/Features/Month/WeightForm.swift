@@ -30,7 +30,7 @@ struct WeightForm: View {
                 }
             }
             .themedForm()
-            .navigationTitle("Взвешивание")
+            .navigationTitle("Вес")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
