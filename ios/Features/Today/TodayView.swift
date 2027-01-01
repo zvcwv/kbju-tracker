@@ -204,16 +204,14 @@ private struct TodayContent: View {
     private var rings: some View {
         let text = center.text(for: summary)
         return Button {
-            withAnimation(Motion.snappy) { tapRing() }
+            tapRing()
         } label: {
             DayRings(kcal: summary.kcalProgress, protein: summary.proteinProgress) {
                 VStack(spacing: 0) {
                     Text(text.top).font(.subheadline).foregroundStyle(Theme.inkSoft)
-                    Text(text.value)
+                    RollingNumber(text.value)
                         .font(.system(size: 44, weight: .bold, design: .rounded))
-                        .monospacedDigit()
                         .foregroundStyle(Theme.ink)
-                        .contentTransition(.numericText())
                     Text(text.bottom).font(.subheadline).foregroundStyle(Theme.inkSoft)
                 }
                 .lineLimit(1)
@@ -271,7 +269,11 @@ private struct LegendItem: View {
         HStack(spacing: 6) {
             Circle().fill(color).frame(width: 10, height: 10)
             Text(title).foregroundStyle(Theme.inkSoft)
-            Text(value).fontWeight(.semibold).monospacedDigit().foregroundStyle(Theme.ink)
+            Text(value)
+                .fontWeight(.semibold)
+                .monospacedDigit()
+                .foregroundStyle(Theme.ink)
+                .rollingDigits(value)
         }
         .font(.subheadline)
         .fixedSize()

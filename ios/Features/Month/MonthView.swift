@@ -114,6 +114,7 @@ struct MonthView: View {
                 .font(.system(.body, design: .rounded, weight: .semibold))
                 .monospacedDigit()
                 .foregroundStyle(Theme.ink)
+                .rollingDigits(value)
         }
         .accessibilityElement(children: .combine)
     }

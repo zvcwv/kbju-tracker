@@ -19,6 +19,7 @@ struct MacroBar: View {
                 .font(.system(.body, design: .rounded, weight: .semibold))
                 .monospacedDigit()
                 .foregroundStyle(Theme.ink)
+                .rollingDigits(value)
             Capsule()
                 .fill(color.opacity(0.16))
                 .frame(height: 8)

@@ -70,8 +70,9 @@ struct ConfirmView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(store.draft.total.kcal.wholeText) ккал")
                         .font(.system(.title2, design: .rounded, weight: .bold))
-                        .contentTransition(.numericText())
+                        .rollingDigits(store.draft.total.kcal.wholeText)
                     Text("белок \(store.draft.total.proteinG.wholeText) г")
+                        .rollingDigits(store.draft.total.proteinG.wholeText)
                         .font(.subheadline)
                         .foregroundStyle(Theme.inkSoft)
                 }
