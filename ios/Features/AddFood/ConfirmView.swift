@@ -23,7 +23,9 @@ struct ConfirmView: View {
                     } else {
                         DishCard(
                             dish: $dish, canRemove: store.entry == nil,
-                            edit: { flow.path.append(.form(.dish(dish.id))) })
+                            edit: { flow.path.append(.form(.dish(dish.id))) }
+                        )
+                        .appearing(store.draft.dishes.firstIndex { $0.id == dish.id } ?? 0)
                     }
                 }
                 if store.entry == nil {
