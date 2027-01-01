@@ -35,6 +35,7 @@ public struct PendingPhoto: Sendable, Equatable, Identifiable {
 public protocol PendingPhotoStore {
     /// Сначала старые.
     func pendingPhotos() throws -> [PendingPhoto]
+    /// Снимок с тем же `id` заменяется.
     func addPending(_ photo: PendingPhoto) throws
     /// Снимка уже нет: ошибки тоже нет.
     func removePending(_ id: UUID) throws
