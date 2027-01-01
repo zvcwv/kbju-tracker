@@ -4,7 +4,7 @@ import Testing
 @testable import KBJUCore
 
 struct WeightTrendTests {
-    private func trend(_ values: (String, String)...) -> WeightTrend? {
+    private func makeTrend(_ values: (String, String)...) -> WeightTrend? {
         WeightTrend(
             values.map {
                 WeightRecord(
@@ -18,7 +18,7 @@ struct WeightTrendTests {
     }
 
     @Test func oneWeighInHasNoChange() throws {
-        let trend = try #require(trend(("2026-12-31", "70.5")))
+        let trend = try #require(makeTrend(("2026-12-31", "70.5")))
 
         #expect(trend.latest.kg == dec("70.5"))
         #expect(trend.change == nil)
@@ -31,7 +31,7 @@ struct WeightTrendTests {
     func changeIsLastMinusFirst(last: String, text: String) throws {
         // Порядок на входе не важен.
         let trend = try #require(
-            trend(("2026-12-31", last), ("2026-11-02", "70"), ("2026-12-01", "75")))
+            makeTrend(("2026-12-31", last), ("2026-11-02", "70"), ("2026-12-01", "75")))
 
         #expect(trend.latest.dayKey == day("2026-12-31"))
         #expect(trend.changeText == text)
