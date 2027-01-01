@@ -1,7 +1,7 @@
 # KBJU Tracker
 
 [![check](https://github.com/zvcwv/kbju-tracker/actions/workflows/check.yml/badge.svg)](https://github.com/zvcwv/kbju-tracker/actions/workflows/check.yml)
-![Phase 5 of 7 done](https://img.shields.io/badge/status-phase%205%20of%207%20done-2F6BFF)
+![Phase 6 of 7 done](https://img.shields.io/badge/status-phase%206%20of%207%20done-2F6BFF)
 ![iOS 26+](https://img.shields.io/badge/iOS-26%2B-171A1F)
 ![Swift 6](https://img.shields.io/badge/Swift-6-FF7A45)
 ![No third-party dependencies](https://img.shields.io/badge/dependencies-none-55C2FF)
@@ -13,11 +13,11 @@ KBJU (КБЖУ) is the Russian abbreviation for calories, protein, fat and carbs
 > [!IMPORTANT]
 > ### 📍 Where the project is now
 >
-> **✅ Phase 5 is done and committed** (January 1, 2027). The app has a month calendar with rings, averages, a weight chart with goal advice, and CSV export. Any past day can be opened and edited.
+> **✅ Phase 6 is done and committed** (January 1, 2027). Rings, numbers and screens now move: a second lap after 100%, a photo that flies to the confirmation screen, a meal that shrinks into the rings. VoiceOver, Reduce Motion and large text work on every screen.
 >
-> **⏭️ Next: phase 6, animations and accessibility.**
+> **⏭️ Next: phase 7, offline photo queue and the version 1 release.**
 >
-> **Not verified yet:** the camera and barcode scanner on a real iPhone, and live Gemini answers. So far recognition has only run on recorded and fake responses.
+> **Not verified yet:** the camera, barcode scanner, haptics and animation smoothness on a real iPhone, and live Gemini answers. So far recognition has only run on recorded and fake responses.
 >
 > The full task list is in [TODO.md](TODO.md).
 
@@ -75,6 +75,7 @@ Version 1 is free to run and has no server:
 | Past days: open, edit, add forgotten food | ✅ | ✅ |
 | Weight chart and goal advice | ✅ | ✅ |
 | CSV export through the share sheet | ✅ | ✅ |
+| Animations, VoiceOver, Reduce Motion, large text | ✅ | ✅ |
 | Photo queue for when there is no connection | – | Phase 7 |
 
 "Logic" means the code is written and covered by tests. The camera and scanner screens exist but haven't been tried on a real iPhone. Gemini has only been tested on responses built from its documentation, **not on live requests yet**. The Open Food Facts parser is tested on real recorded responses.
@@ -231,7 +232,7 @@ Choose an iPhone simulator and press Run. No key or account is needed.
 --demo=day
 ```
 
-Other values are `full`, `empty`, `month` (60 days of food and weight), `limit` (daily limit used up), `nokey`, `label` (unclear label) and `broken`. The simulator has no working camera, so photo screens there have a sample picture button.
+Other values are `full`, `empty`, `month` (60 days of food and weight), `many` (200 entries in one day), `limit` (daily limit used up), `nokey`, `label` (unclear label) and `broken`. The simulator has no working camera, so photo screens there have a sample picture button.
 
 **On your iPhone.** A free Apple ID is enough. Copy the example config and fill in your team and bundle ID:
 
@@ -247,9 +248,9 @@ The file is ignored by git. With a free Apple ID the app has to be run from Xcod
 
 | Command | What it does | Tests |
 |---|---|---:|
-| `make check` | Formatting and logic, on the Mac, in seconds | 237 |
-| `make ios-check` | App and database, in the simulator | 102 |
-| `make ui-check` | Whole screens, in the simulator, a few minutes | 18 |
+| `make check` | Formatting and logic, on the Mac, in seconds | 240 |
+| `make ios-check` | App and database, in the simulator | 105 |
+| `make ui-check` | Whole screens and an accessibility audit, in the simulator, about 15 minutes | 28 |
 
 Tests never call Gemini or Open Food Facts. One UI test exports the diary through the real Files dialog, opens an empty database, imports the file and compares the totals.
 
@@ -264,9 +265,9 @@ Tests never call Gemini or Open Food Facts. One UI test exports the diary throug
 | 2 | Recognition, labels, barcodes, food memory | ✅ Done |
 | 3 | Today screen, settings, export and import | ✅ Done |
 | 4 | Adding food: camera, label, barcode, text, manual | ✅ Done |
-| **5** | **Month calendar and weight chart** | **✅ Done, project is here** |
-| 6 | Animations and accessibility | ⏭️ Next |
-| 7 | Offline photo queue, version 1 release | Planned |
+| 5 | Month calendar and weight chart | ✅ Done |
+| **6** | **Animations and accessibility** | **✅ Done, project is here** |
+| 7 | Offline photo queue, version 1 release | ⏭️ Next |
 
 Version 2 is a possible FastAPI backend with sync. It is only a design for now, kept in [docs/v2](docs/v2/).
 

@@ -28,7 +28,7 @@ endef
 ios-check: project
 	$(call simulator-test,KBJUTests)
 
-# Экраны целиком, около двух минут. Во время прогона не трогай симулятор
+# Экраны целиком и доступность, около 15 минут. Во время прогона не трогай симулятор
 ui-check: project
 	$(call simulator-test,KBJUUITests)
 
