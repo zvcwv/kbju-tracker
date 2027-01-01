@@ -108,6 +108,35 @@ struct MealDraftTests {
         #expect(dish.warnings == [.energyMismatch])
     }
 
+    @Test(arguments: [("30", 200.0), ("210", 450), ("200", 400), ("3000", 5000)])
+    func sliderCoversTwoPortions(grams: String, top: Double) {
+        let dish = draft(food(grams: dec(grams))).dishes[0]
+
+        #expect(dish.sliderRange == 5...top)
+    }
+
+    @Test func sliderMovesInStepsOfFiveGrams() {
+        var dish = draft(food(grams: 210)).dishes[0]
+
+        dish.slide(to: 187.6)
+        #expect(dish.amountText == "190")
+        dish.slide(to: 0)
+        #expect(dish.amountText == "5")
+        // Границы не уезжают вслед за пальцем.
+        #expect(dish.sliderRange == 5...450)
+    }
+
+    /// 900 г вписали руками: ползунок стоит у края и вес не портит.
+    @Test func sliderDoesNotChangeTypedWeight() {
+        var dish = draft(food(grams: 210)).dishes[0]
+
+        dish.amountText = "900"
+        #expect(dish.sliderValue == 450)
+        #expect(dish.amount == 900)
+        dish.amountText = ""
+        #expect(dish.sliderValue == 5)
+    }
+
     // MARK: Правка цифр
 
     private func edited(_ dish: MealDraft.Dish, _ change: (inout FoodForm) -> Void) throws

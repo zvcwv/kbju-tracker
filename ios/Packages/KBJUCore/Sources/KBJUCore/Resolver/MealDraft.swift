@@ -95,6 +95,26 @@ extension MealDraft.Dish {
         NSDecimalRound(&whole, &exact, 0, .plain)
         amountText = min(max(whole, 1), PortionLimits.maxAmount).shortText
     }
+
+    /// Границы ползунка: от 5 г до двух предложенных порций, но не меньше 200 г. Пока палец
+    /// ведёт ползунок, границы не меняются.
+    public var sliderRange: ClosedRange<Double> {
+        let double = NSDecimalNumber(decimal: origin.grams * 2).doubleValue
+        let top = (double / 50).rounded(.up) * 50
+        return 5...min(max(top, 200), NSDecimalNumber(decimal: PortionLimits.maxAmount).doubleValue)
+    }
+
+    /// Где стоит ползунок. Вес, вписанный руками, может быть за его краем.
+    public var sliderValue: Double {
+        let amount = NSDecimalNumber(decimal: amount ?? 0).doubleValue
+        return min(max(amount, sliderRange.lowerBound), sliderRange.upperBound)
+    }
+
+    /// Ползунок ставит вес по 5 г: точнее пальцем не попасть.
+    public mutating func slide(to value: Double) {
+        let steps = Int((value / 5).rounded())
+        amountText = Decimal(max(steps, 1) * 5).shortText
+    }
 }
 
 // MARK: Правка
