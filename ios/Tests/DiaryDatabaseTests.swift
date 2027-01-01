@@ -45,6 +45,31 @@ struct DiaryDatabaseTests {
         }
     }
 
+    /// Обновление поверх старой версии. Файл записан приложением с `SchemaV1` и лежит в git,
+    /// поэтому тест заметит и случайную правку старой схемы, и забытую миграцию.
+    @Test func databaseFromVersionOneKeepsItsData() throws {
+        let fixture = try #require(
+            Bundle(for: TestClock.self).url(forResource: "diary-v1", withExtension: "store"))
+        let url = try temporaryDatabaseURL()
+        try FileManager.default.copyItem(at: fixture, to: url)
+
+        let store = try makeStore(TestClock(), container: DiaryDatabase.open(at: url))
+
+        let today = try store.day(dayKey("2026-12-31"))
+        #expect(today.entries.map(\.name) == ["Рис"])
+        #expect(today.total.kcal == 260)
+        #expect(today.goal.kcal == 2700)
+        let yesterday = try store.day(dayKey("2026-12-30"))
+        #expect(yesterday.entries.map(\.grams) == [Decimal(string: "120.55")])
+        #expect(
+            try store.weights(from: dayKey("2026-12-01"), to: dayKey("2026-12-31")).map(\.kg)
+                == [Decimal(string: "71.35")])
+        #expect(try store.recentFoods(limit: 5).map(\.name) == ["Рис"])
+        #expect(try store.pendingPhotos().map(\.scaleGrams) == [412])
+        // Удалённая запись тоже цела: она нужна бэкапу.
+        #expect(try store.makeBackup(appVersion: "1").entries.count == 3)
+    }
+
     /// Файл не открылся: ошибка есть, а сам файл не тронут.
     @Test func brokenFileIsNotDeleted() throws {
         let url = try temporaryDatabaseURL()
