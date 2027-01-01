@@ -39,7 +39,7 @@ struct PhotoStoreTests {
         #expect(await store.analyze() == nil)
 
         #expect(store.image != nil)
-        #expect(store.state == .failed(.init(text: "Нет связи с Gemini", fix: .retry)))
+        #expect(store.state == .failed(.init(text: "Нет связи с Gemini", fix: .connection)))
     }
 
     @Test func photoWithoutFoodAndBrokenFileAreExplained() async throws {

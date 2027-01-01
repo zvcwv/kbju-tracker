@@ -62,6 +62,19 @@ final class AddFlow {
         return !hasOpenedAnswer && queued?.isReady == true
     }
 
+    /// Снимок подождёт связи на «Сегодня». Открытый из очереди остаётся под своим номером.
+    func postpone(_ image: PreparedImage, _ kind: PendingPhoto.Kind, scaleGrams: Decimal? = nil) {
+        let now = dependencies.now()
+        let eatenAt = day?.moment(at: now, timeZone: dependencies.timeZone()) ?? now
+        finish {
+            try dependencies.queue.add(
+                PendingPhoto(
+                    id: queued?.id ?? UUID(), kind: kind, scaleGrams: scaleGrams,
+                    eatenAt: queued?.photo.eatenAt ?? eatenAt),
+                image)
+        }
+    }
+
     func deleteQueued() {
         guard let queued else { return }
         finish { try dependencies.queue.remove(queued.id) }

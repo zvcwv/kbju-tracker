@@ -11,6 +11,8 @@ struct RecognitionFailure: Equatable {
     /// Чем помочь, кроме ручного ввода. Он есть всегда.
     enum Fix: Equatable {
         case settings, retry
+        /// Связи нет: снимок может подождать её в очереди.
+        case connection
     }
 
     let text: String
@@ -24,7 +26,12 @@ struct RecognitionFailure: Equatable {
     init(_ error: VisionError, now: Date, timeZone: TimeZone) {
         text = error.text(now: now, timeZone: timeZone)
         fix =
-            error.isFixedInSettings ? .settings : error.retry == .never ? nil : .retry
+            switch error.retry {
+            case _ where error.isFixedInSettings: .settings
+            case .never: nil
+            case .whenOnline: .connection
+            case .byButton: .retry
+            }
     }
 }
 

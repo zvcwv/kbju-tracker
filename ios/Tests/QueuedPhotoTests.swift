@@ -21,6 +21,36 @@ struct QueuedPhotoTests {
         return AddFlow(.pending(try #require(dependencies.queue.items.first)), dependencies)
     }
 
+    @Test func postponedPhotoKeepsWeightAndTime() async throws {
+        let dependencies = try demoDependencies(vision: FakeVision(error: .offline))
+        let store = PhotoStore(dependencies)
+        await store.use(onePhoto)
+        store.scaleWeight = "412,5"
+        let flow = AddFlow(.photo, dependencies)
+
+        flow.postpone(try #require(store.image), .photo, scaleGrams: store.scaleGrams)
+        // Второе касание, пока окно уезжает.
+        flow.postpone(try #require(store.image), .photo, scaleGrams: store.scaleGrams)
+
+        #expect(flow.isFinished)
+        let item = try #require(dependencies.queue.items.first)
+        #expect(dependencies.queue.items.count == 1)
+        #expect(item.photo.scaleGrams == Decimal(string: "412.5"))
+        #expect(item.photo.eatenAt == dependencies.now())
+        #expect(dependencies.queue.image(item.id) == store.image)
+    }
+
+    @Test func photoForAPastDayStaysInThatDay() async throws {
+        let dependencies = try demoDependencies()
+        let image = try #require(await PreparedImage.make(from: onePhoto))
+
+        AddFlow(.label, dependencies, day: dayKey("2026-12-29")).postpone(image, .label)
+
+        let photo = try #require(dependencies.queue.items.first?.photo)
+        #expect(photo.kind == .label)
+        #expect(DayKey(date: photo.eatenAt, timeZone: dependencies.timeZone()).day == 29)
+    }
+
     @Test func readyAnswerNeedsNoRequestAndLandsInItsDay() async throws {
         let vision = CountingVision()
         let dependencies = try demoDependencies(vision: vision)

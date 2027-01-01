@@ -33,7 +33,8 @@ struct LabelView: View {
                 }
                 RecognitionStatus(
                     state: store.state, retry: analyze,
-                    openSettings: { flow.path.append(.settings) })
+                    openSettings: { flow.path.append(.settings) },
+                    postpone: postpone)
                 Button("Ввести вручную") { flow.enterManually() }
                 DeleteQueuedButton(flow: flow)
             }
@@ -46,6 +47,11 @@ struct LabelView: View {
         .onAppear {
             if flow.takesReadyAnswer() { analyze() }
         }
+    }
+
+    private func postpone() {
+        guard let image = store.image else { return }
+        flow.postpone(image, .label)
     }
 
     @ViewBuilder private func question(_ question: LabelStore.Question) -> some View {

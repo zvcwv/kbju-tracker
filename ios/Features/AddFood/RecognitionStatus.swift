@@ -5,6 +5,8 @@ struct RecognitionStatus: View {
     let state: RecognitionState
     let retry: () -> Void
     let openSettings: () -> Void
+    /// `nil`: ждать нечего, у текста очереди нет.
+    var postpone: (() -> Void)?
 
     var body: some View {
         content
@@ -33,6 +35,9 @@ struct RecognitionStatus: View {
             switch failure.fix {
             case .settings: Button("Открыть настройки", action: openSettings)
             case .retry: Button("Попробовать ещё раз", action: retry)
+            case .connection:
+                if let postpone { Button("Распознать, когда появится связь", action: postpone) }
+                Button("Попробовать ещё раз", action: retry)
             case nil: EmptyView()
             }
         }

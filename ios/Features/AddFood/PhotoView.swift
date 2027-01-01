@@ -39,7 +39,8 @@ struct PhotoView: View {
                 }
                 RecognitionStatus(
                     state: store.state, retry: analyze,
-                    openSettings: { flow.path.append(.settings) })
+                    openSettings: { flow.path.append(.settings) },
+                    postpone: postpone)
                 Button("Ввести вручную") { flow.enterManually(amount: store.scaleWeight) }
                 DeleteQueuedButton(flow: flow)
             }
@@ -50,6 +51,11 @@ struct PhotoView: View {
         .onAppear {
             if flow.takesReadyAnswer() { analyze() }
         }
+    }
+
+    private func postpone() {
+        guard let image = store.image else { return }
+        flow.postpone(image, .photo, scaleGrams: store.scaleGrams)
     }
 
     private func analyze() {
