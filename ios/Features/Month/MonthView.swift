@@ -16,6 +16,8 @@ struct MonthView: View {
             content
                 .background(Theme.background)
                 .navigationTitle("Месяц")
+                // Заголовок свой, с движением. Имя выше нужно кнопке «Назад».
+                .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: DayKey.self) { day in
                     TodayView(dependencies, day: day == dependencies.today ? nil : day)
                 }
@@ -34,11 +36,13 @@ struct MonthView: View {
         case .loaded(let summary):
             ScrollView {
                 VStack(spacing: Theme.spacing) {
+                    ScreenTitle("Месяц")
                     calendar(summary)
                     totals(summary)
                     WeightCard(dependencies)
                 }
                 .padding(.horizontal, Theme.spacing)
+                .padding(.top, 8)
                 .padding(.bottom, Theme.spacing)
             }
         case .failed(let message):
@@ -58,7 +62,7 @@ struct MonthView: View {
             HStack {
                 arrow("Предыдущий месяц", "chevron.left", store.showPrevious)
                 Spacer()
-                Text(summary.month.title)
+                KineticText(summary.month.title)
                     .font(.system(.headline, design: .rounded))
                     .foregroundStyle(Theme.ink)
                     .multilineTextAlignment(.center)

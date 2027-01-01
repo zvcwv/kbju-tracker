@@ -163,17 +163,9 @@ private struct TodayContent: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            KineticText(isToday ? "Сегодня" : summary.day.title)
-                .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                .foregroundStyle(Theme.ink)
-                .accessibilityAddTraits(.isHeader)
-            Text(isToday ? summary.day.longTitle : summary.day.weekdayTitle)
-                .font(.subheadline)
-                .foregroundStyle(Theme.inkSoft)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 4)
+        ScreenTitle(
+            isToday ? "Сегодня" : summary.day.title,
+            subtitle: isToday ? summary.day.longTitle : summary.day.weekdayTitle)
     }
 
     private var ringsCard: some View {

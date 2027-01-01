@@ -16,6 +16,11 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
+                    ScreenTitle("Настройки")
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets())
+                }
+                Section {
                     NavigationLink {
                         GoalView(dependencies)
                     } label: {
@@ -35,6 +40,7 @@ struct SettingsView: View {
             }
             .themedForm()
             .navigationTitle("Настройки")
+            .toolbar(.hidden, for: .navigationBar)
             .onAppear(perform: load)
         }
         .fileExporter(
