@@ -45,7 +45,16 @@ extension DayKey {
     /// «31 декабря 2026»
     public var titleWithYear: String { text("d MMMM y") }
 
-    private func text(_ format: String) -> String {
+    /// «31 декабря»
+    public var title: String { text("d MMMM") }
+
+    /// «четверг»
+    public var weekdayTitle: String { text("EEEE") }
+
+    /// «31 дек.», для подписей графика.
+    public var shortTitle: String { text("d MMM") }
+
+    fileprivate func text(_ format: String) -> String {
         let calendar = Calendar.gregorian(.gmt)
         guard
             let date = calendar.date(
@@ -68,5 +77,13 @@ extension DayKey {
         }
         guard let start = date(self), let end = date(other) else { return 0 }
         return calendar.dateComponents([.day], from: start, to: end).day ?? 0
+    }
+}
+
+extension MonthKey {
+    /// «Декабрь 2026»
+    public var title: String {
+        let text = DayKey(month: self, day: 1).text("LLLL y")
+        return text.prefix(1).uppercased() + text.dropFirst()
     }
 }
