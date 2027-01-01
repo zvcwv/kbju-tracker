@@ -24,6 +24,8 @@ public struct Analysis<Result: Sendable & Equatable>: Sendable, Equatable {
     }
 }
 
+extension Analysis: Codable where Result: Codable {}
+
 /// Снимок, готовый к отправке: сжатый и без EXIF. Сырое фото в `FoodVision` не передать.
 public struct PreparedImage: Sendable, Equatable {
     public let jpeg: Data
