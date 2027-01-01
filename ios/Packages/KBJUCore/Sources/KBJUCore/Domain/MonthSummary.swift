@@ -44,3 +44,18 @@ extension Array where Element == Decimal {
         isEmpty ? nil : reduce(0, +) / Decimal(count)
     }
 }
+
+extension MonthSummary.Day: Identifiable {
+    public var id: DayKey { day }
+
+    public var kcalProgress: Double { progress(total.kcal, of: goal.kcal) }
+    public var proteinProgress: Double { progress(total.proteinG, of: goal.proteinG) }
+
+    /// Клетка календаря словами для VoiceOver.
+    public var spoken: String {
+        guard entryCount > 0 else { return "\(day.title), записей нет" }
+        let kcal = "\(total.kcal.wholeText) из \(goal.kcal.wholeText) ккал"
+        let protein = "белок \(total.proteinG.wholeText) из \(goal.proteinG.wholeText) граммов"
+        return "\(day.title), \(kcal), \(protein)" + (isGoalReached ? ", день в цели" : "")
+    }
+}

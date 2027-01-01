@@ -78,4 +78,21 @@ struct MonthSummaryTests {
 
         #expect(summary.daysLogged == 0)
     }
+
+    @Test func calendarCellHasRingsAndWords() {
+        let days = MonthSummary(
+            month: month("2026-12"),
+            entries: [
+                entry("2026-12-01", kcal: 1300, protein: 30),
+                entry("2026-12-02", kcal: 2600, protein: 120),
+            ],
+            goals: [], today: day("2026-12-31")
+        ).days
+
+        #expect(days[0].kcalProgress == 0.5)
+        #expect(days[0].proteinProgress == 0.25)
+        #expect(days[0].spoken == "1 декабря, 1300 из 2600 ккал, белок 30 из 120 граммов")
+        #expect(days[1].spoken.hasSuffix(", день в цели"))
+        #expect(days[2].spoken == "3 декабря, записей нет")
+    }
 }
