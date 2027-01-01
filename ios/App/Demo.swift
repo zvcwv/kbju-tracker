@@ -10,6 +10,8 @@
         /// Цель закрыта с перебором.
         case full
         case empty
+        /// 60 дней еды и веса.
+        case month
         /// Дневной лимит распознавания кончился.
         case limit
         /// Ключ ещё не вписан.
@@ -39,6 +41,12 @@
                 timeZone: { Self.timeZone })
             // Как после настоящего «Записать»: блюда попадают и в «Недавнее».
             try store.confirm(drafts.map { ConfirmedFood(suggestion: nil, draft: $0) })
+            if self == .month {
+                let today = DayKey(date: Self.now, timeZone: Self.timeZone)
+                for (kg, daysAgo) in Self.weights {
+                    try store.setWeight(kg, on: today.adding(days: -daysAgo))
+                }
+            }
 
             // Своё имя у каждого запуска: настройки не переходят из теста в тест.
             let defaults = UserDefaults(suiteName: "demo-\(UUID().uuidString)") ?? .standard
@@ -58,7 +66,7 @@
             switch self {
             case .limit: .dailyLimit(resetsAt: GeminiQuota.nextReset(after: Self.now))
             case .nokey: .noKey
-            case .day, .full, .empty, .label, .broken: nil
+            case .day, .full, .empty, .month, .label, .broken: nil
             }
         }
 
@@ -75,6 +83,7 @@
             switch self {
             case .empty, .nokey, .label, .broken: []
             case .day, .limit: Self.meals
+            case .month: Self.twoMonths
             case .full:
                 Self.meals + [
                     Self.food(
@@ -89,6 +98,29 @@
             food("Куриная грудка", "닭가슴살", 200, (165, 31, 0, 4), .label, .lunch, 13),
             food("Рис", "밥", 210, (130, 3, 28, 0), .aiEstimate, .lunch, 13),
             food("Шин рамён", "신라면", 120, (421, 8, 62, 14), .openFoodFacts, .snack, 17),
+        ]
+
+        /// Ужин то больше, то меньше, каждый девятый день пропущен.
+        private static let twoMonths: [EntryDraft] = (0..<60).filter { $0 % 9 != 5 }.flatMap(oneDay)
+
+        private static func oneDay(daysAgo: Int) -> [EntryDraft] {
+            let dinner: Decimal = [600, 720, 680, 780, 640][daysAgo % 5]
+            var drafts = [
+                food("Овсянка с бананом", nil, 320, (112, 4, 20, 2), .manual, .breakfast, 8),
+                food("Курица с рисом", nil, 550, (165, 18, 19, 2), .label, .lunch, 13),
+                food("Говядина с рисом", nil, dinner, (190, 13, 18, 7), .aiEstimate, .dinner, 19),
+            ]
+            for index in drafts.indices {
+                drafts[index].eatenAt -= Double(daysAgo) * 86_400
+            }
+            return drafts
+        }
+
+        /// Кг и сколько дней назад. За последнюю неделю рост меньше нормы.
+        private static let weights: [(Decimal, Int)] = [
+            (69, 58), (69.25, 53), (69.25, 48), (69.5, 44), (69.75, 39), (69.5, 35), (70, 30),
+            (70.25, 25), (70.25, 20), (70.5, 16), (70.5, 12), (70.75, 10), (70.75, 8),
+            (70.75, 5), (70.5, 3), (71, 0),
         ]
 
         private static func food(
