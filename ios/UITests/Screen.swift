@@ -62,6 +62,11 @@ struct Screen {
         ).firstMatch
     }
 
+    /// Строка карточки «Снимки в очереди».
+    func queued(_ title: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
+    }
+
     func type(_ text: String, into field: XCUIElement, replacing: Bool = false) {
         tap(field)
         // Старое число выделяется чуть позже касания.

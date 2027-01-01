@@ -136,4 +136,25 @@ struct QueuedPhotoTests {
         let item = try #require(dependencies.queue.items.first)
         #expect(dependencies.queue.text(for: item) == "Модель отказалась разбирать запрос")
     }
+
+    @Test func todayShowsTheQueueAndPastDaysDoNot() throws {
+        let dependencies = try Demo.queue.dependencies()
+        func store(_ queue: PhotoQueue?) -> TodayStore {
+            TodayStore(
+                diary: dependencies.diary, history: dependencies.history, queue: queue,
+                day: { dependencies.today })
+        }
+        let today = store(dependencies.queue)
+        let past = store(nil)
+        today.load()
+        past.load()
+
+        #expect(today.error == nil)
+        #expect(
+            today.pending.map { today.text(for: $0) } == [
+                "Готово. Проверь и запиши", "Распознаю, когда появится связь",
+                "Модель отказалась разбирать запрос",
+            ])
+        #expect(past.pending.isEmpty)
+    }
 }

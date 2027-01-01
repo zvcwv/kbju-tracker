@@ -20,12 +20,15 @@ final class TodayStore {
 
     private let diary: any DiaryStore
     private let history: any FoodHistory
+    /// Очередь видна только на сегодняшнем дне.
+    private let queue: PhotoQueue?
     private let day: () -> DayKey
 
     init(
-        diary: any DiaryStore, history: any FoodHistory, center: RingCenter = .remaining,
-        day: @escaping () -> DayKey
+        diary: any DiaryStore, history: any FoodHistory, queue: PhotoQueue? = nil,
+        center: RingCenter = .remaining, day: @escaping () -> DayKey
     ) {
+        self.queue = queue
         self.center = center
         self.diary = diary
         self.history = history
@@ -41,6 +44,18 @@ final class TodayStore {
         }
         // Недавнее это удобство: не прочиталось, день всё равно виден.
         recent = (try? history.recentFoods(limit: 8)) ?? []
+        do {
+            try queue?.load()
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
+    /// Снимки, которые ждут связи или проверки.
+    var pending: [PhotoQueue.Item] { queue?.items ?? [] }
+
+    func text(for item: PhotoQueue.Item) -> String {
+        queue?.text(for: item) ?? ""
     }
 
     func tapRing() {

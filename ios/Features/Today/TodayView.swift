@@ -21,6 +21,7 @@ struct TodayView: View {
         _store = State(
             initialValue: TodayStore(
                 diary: dependencies.diary, history: dependencies.history,
+                queue: day == nil ? dependencies.queue : nil,
                 // «Ещё 800 ккал» о прошлом дне уже не совет.
                 center: day == nil ? .remaining : .eaten,
                 day: { day ?? dependencies.today }))
@@ -36,6 +37,15 @@ struct TodayView: View {
                 TodayContent(
                     summary: summary, isToday: day == nil, center: store.center,
                     recent: store.recent,
+                    queue: {
+                        PendingCard(
+                            items: store.pending, text: store.text,
+                            title: {
+                                $0.title(
+                                    now: dependencies.now(), timeZone: dependencies.timeZone())
+                            },
+                            open: { open(.pending($0)) })
+                    },
                     space: space, tapRing: store.tapRing, open: open, delete: delete
                 )
                 // Пока меню раскрыто, VoiceOver не должен уходить под него.
@@ -67,11 +77,11 @@ struct TodayView: View {
             // Полночь при открытом приложении. Уведомление приходит не в главном потоке.
             Task { @MainActor in store.load() }
         }
-        .sheet(item: $start, onDismiss: store.load) { start in
+        .sheet(item: $start, onDismiss: closed) { start in
             AddFoodView(
                 start, dependencies, day: day, saved: landInRings, delete: store.delete
             )
-            .zoomTransition(from: isSaved ? TodayContent.ringsID : "", in: space)
+            .zoomTransition(from: isSaved ? ringsID : "", in: space)
         }
         .alert(
             "Не получилось",
@@ -93,7 +103,14 @@ struct TodayView: View {
 
     private func open(_ start: AddStart) {
         isSaved = false
+        if case .pending(let item) = start { dependencies.queue.hold(item.id) }
         self.start = start
+    }
+
+    private func closed() {
+        store.load()
+        dependencies.queue.release()
+        Task { await dependencies.queue.run() }
     }
 
     /// Окно с едой сжимается к кольцам, и они дорастают, не дожидаясь конца перехода.
@@ -142,13 +159,17 @@ struct TodayView: View {
     }
 }
 
-private struct TodayContent: View {
-    static let ringsID = "rings"
+/// Отсюда кольца узнают записанную еду.
+private let ringsID = "rings"
+
+private struct TodayContent<Queue: View>: View {
 
     let summary: DaySummary
     let isToday: Bool
     let center: RingCenter
     let recent: [FoodSuggestion]
+    /// Снимки, которые ждут связи.
+    @ViewBuilder let queue: Queue
     /// Записанная еда улетает в кольца.
     let space: Namespace.ID
     let tapRing: () -> Void
@@ -160,6 +181,7 @@ private struct TodayContent: View {
             VStack(spacing: Theme.spacing) {
                 header
                 ringsCard
+                queue
                 if !recent.isEmpty { recentStrip }
                 if summary.entries.isEmpty {
                     empty
@@ -252,7 +274,7 @@ private struct TodayContent: View {
             }
             .frame(maxWidth: 260)
             .contentShape(.circle)
-            .matchedTransitionSource(id: Self.ringsID, in: space)
+            .matchedTransitionSource(id: ringsID, in: space)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(summary.kcalSpoken). \(summary.proteinSpoken)")

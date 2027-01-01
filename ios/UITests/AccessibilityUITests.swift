@@ -22,6 +22,24 @@ final class TodayAccessibilityUITests: XCTestCase {
 }
 
 @MainActor
+final class QueueAccessibilityUITests: XCTestCase {
+    func testNormalText() throws { try queue(largeText: false) }
+    func testLargeText() throws { try queue(largeText: true) }
+
+    private func queue(largeText: Bool) throws {
+        let screen = Screen(self, demo: "queue", largeText: largeText)
+        let stopped = screen.queued("Фото еды, 18:30")
+        screen.reach(stopped)
+        try audit(screen, "queue", largeText)
+        screen.tap(stopped)
+        let delete = screen.app.buttons["Удалить снимок"]
+        screen.reach(delete)
+        XCTAssertTrue(delete.isHittable)
+        try audit(screen, "queued-photo", largeText)
+    }
+}
+
+@MainActor
 final class AddFoodAccessibilityUITests: XCTestCase {
     func testNormalText() throws { try addFood(largeText: false) }
     func testLargeText() throws { try addFood(largeText: true) }
