@@ -7,7 +7,9 @@ public protocol DiaryStore {
     func save(_ draft: EntryDraft) throws
     /// «Записать» на экране подтверждения: записи, память о блюдах и исправления одной
     /// операцией. Уже записанное блюдо второй раз не пишется.
-    func confirm(_ foods: [ConfirmedFood]) throws
+    /// `pending`: снимок из очереди, с которого эта еда. Он уходит из очереди той же операцией:
+    /// иначе сбой между ними предложил бы записать еду ещё раз.
+    func confirm(_ foods: [ConfirmedFood], pending: UUID?) throws
     /// Мягкое удаление: запись остаётся в базе, её можно вернуть.
     func delete(_ id: UUID) throws
     func restore(_ id: UUID) throws
@@ -29,4 +31,11 @@ public protocol DiaryStore {
     func importBackup(_ backup: Backup) throws -> BackupMerge
     /// Весь дневник таблицей, без удалённых записей.
     func exportCSV() throws -> String
+}
+
+extension DiaryStore {
+    /// Еда не из очереди.
+    public func confirm(_ foods: [ConfirmedFood]) throws {
+        try confirm(foods, pending: nil)
+    }
 }

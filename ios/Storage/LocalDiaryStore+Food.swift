@@ -3,10 +3,11 @@ import KBJUCore
 import SwiftData
 
 extension LocalDiaryStore {
-    func confirm(_ foods: [ConfirmedFood]) throws {
+    func confirm(_ foods: [ConfirmedFood], pending: UUID?) throws {
         let moment = now().roundedToMilliseconds
         try commit {
             for item in foods { try write(item, moment) }
+            if let row = try pending.flatMap(pendingRow) { context.delete(row) }
         }
     }
 

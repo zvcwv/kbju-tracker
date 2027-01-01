@@ -45,6 +45,28 @@ struct PendingPhotoStoreTests {
         #expect(try store.pendingPhotos().isEmpty)
     }
 
+    @Test func confirmedFoodLeavesTheQueueInOneStep() throws {
+        let store = try makeStore(clock)
+        let eaten = photo()
+        let other = photo(.label)
+        try store.addPending(eaten)
+        try store.addPending(other)
+        let food = ConfirmedFood(suggestion: nil, draft: riceDraft())
+
+        // Запись не прошла: снимок остаётся.
+        #expect(throws: (any Error).self) {
+            try store.confirm(
+                [food, ConfirmedFood(suggestion: nil, draft: riceDraft(grams: 0))],
+                pending: eaten.id)
+        }
+        #expect(try store.pendingPhotos().count == 2)
+        #expect(try !store.hasEntries())
+
+        try store.confirm([food], pending: eaten.id)
+        #expect(try store.pendingPhotos() == [other])
+        #expect(try store.day(dayKey("2026-12-31")).entries.count == 1)
+    }
+
     @Test func backupHasNoPhotos() throws {
         let store = try makeStore(clock)
         let empty = try store.makeBackup(appVersion: "1")
