@@ -50,5 +50,7 @@ extension View {
                 }
             }
         }
+        // Кнопка висит над клавиатурой и без отступа закрывает вес и «Записать».
+        .safeAreaPadding(.bottom, isEditing.wrappedValue ? 52 : 0)
     }
 }
