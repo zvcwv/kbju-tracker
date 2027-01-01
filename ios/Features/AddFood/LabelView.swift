@@ -10,7 +10,8 @@ struct LabelView: View {
 
     init(_ flow: AddFlow, barcode: Barcode?) {
         self.flow = flow
-        _store = State(initialValue: LabelStore(flow.dependencies, barcode: barcode))
+        _store = State(
+            initialValue: LabelStore(flow.dependencies, barcode: barcode, queued: flow.queued))
     }
 
     var body: some View {
@@ -34,6 +35,7 @@ struct LabelView: View {
                     state: store.state, retry: analyze,
                     openSettings: { flow.path.append(.settings) })
                 Button("Ввести вручную") { flow.enterManually() }
+                DeleteQueuedButton(flow: flow)
             }
         }
         .focused($isEditing)
@@ -41,6 +43,9 @@ struct LabelView: View {
         .navigationTitle("Этикетка")
         .navigationBarTitleDisplayMode(.inline)
         .keyboardDoneButton($isEditing)
+        .onAppear {
+            if flow.takesReadyAnswer() { analyze() }
+        }
     }
 
     @ViewBuilder private func question(_ question: LabelStore.Question) -> some View {

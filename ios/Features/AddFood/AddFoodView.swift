@@ -32,6 +32,16 @@ struct AddFoodView: View {
         .interactiveDismissDisabled(!flow.path.isEmpty)
         .environment(\.timeZone, flow.dependencies.timeZone())
         .onDisappear(perform: flow.stop)
+        .onChange(of: flow.isFinished) { dismiss() }
+        .alert(
+            "Не получилось",
+            isPresented: Binding(
+                get: { flow.queueError != nil }, set: { if !$0 { flow.queueError = nil } })
+        ) {
+            Button("Понятно") {}
+        } message: {
+            Text(flow.queueError ?? "")
+        }
     }
 
     @ViewBuilder private var root: some View {
@@ -41,6 +51,11 @@ struct AddFoodView: View {
         case .barcode: BarcodeView(flow)
         case .text: TextFoodView(flow)
         case .food, .entry: confirm
+        case .pending(let item):
+            switch item.photo.kind {
+            case .photo: PhotoView(flow)
+            case .label: LabelView(flow, barcode: nil)
+            }
         }
     }
 

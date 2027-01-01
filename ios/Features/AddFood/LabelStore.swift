@@ -27,16 +27,27 @@ final class LabelStore {
     private let barcode: Barcode?
     private var analysis: Analysis<LabelResult>?
     private var answer: LabelAnswer?
+    /// Номер снимка в очереди. Пересняли: ответ к нему уже не относится.
+    private var queuedID: UUID?
 
-    init(_ dependencies: Dependencies, barcode: Barcode?) {
+    init(_ dependencies: Dependencies, barcode: Barcode?, queued: PhotoQueue.Item? = nil) {
         self.dependencies = dependencies
         self.barcode = barcode
+        guard let queued else { return }
+        queuedID = queued.id
+        image = dependencies.queue.image(queued.id)
+        switch queued.outcome {
+        case .label(let answer): analysis = answer
+        case .stopped(let reason): state = .failed(.init(text: reason, fix: nil))
+        case .photo, .paused, nil: break
+        }
     }
 
     var unit: AmountUnit { analysis?.result.unit ?? .g }
 
     func use(_ data: Data) async {
         analysis = nil
+        queuedID = nil
         clearAnswers()
         image = await PreparedImage.make(from: data)
         state =
@@ -124,9 +135,15 @@ final class LabelStore {
 
     private func analysis(of image: PreparedImage) async throws -> Analysis<LabelResult> {
         if let analysis { return analysis }
-        let analysis = try await dependencies.vision().readLabel(image)
-        // Пока ждали ответ, снимок могли заменить.
-        if self.image == image { self.analysis = analysis }
-        return analysis
+        do {
+            let analysis = try await dependencies.vision().readLabel(image)
+            // Пока ждали ответ, снимок могли заменить.
+            if self.image == image { self.analysis = analysis }
+            if let queuedID { dependencies.queue.keep(PendingOutcome(analysis), for: queuedID) }
+            return analysis
+        } catch {
+            if let queuedID { dependencies.queue.keep(error, for: queuedID) }
+            throw error
+        }
     }
 }

@@ -14,13 +14,30 @@ final class PhotoStore {
     private let dependencies: Dependencies
     /// Ответ для текущего снимка. Поправил вес: второй запрос не нужен.
     private var analysis: Analysis<PhotoResult>?
+    /// Номер снимка в очереди. Пересняли: ответ к нему уже не относится.
+    private var queuedID: UUID?
 
-    init(_ dependencies: Dependencies) {
+    init(_ dependencies: Dependencies, queued: PhotoQueue.Item? = nil) {
         self.dependencies = dependencies
+        guard let queued else { return }
+        queuedID = queued.id
+        image = dependencies.queue.image(queued.id)
+        scaleWeight = queued.photo.scaleGrams?.shortText ?? ""
+        switch queued.outcome {
+        case .photo(let answer): analysis = answer
+        case .stopped(let reason): state = .failed(.init(text: reason, fix: nil))
+        case .label, .paused, nil: break
+        }
+    }
+
+    /// Вес с весов. `nil`: не вписан или это не число.
+    var scaleGrams: Decimal? {
+        Decimal(userText: scaleWeight).flatMap { $0 > 0 ? $0 : nil }
     }
 
     func use(_ data: Data) async {
         analysis = nil
+        queuedID = nil
         image = await PreparedImage.make(from: data)
         state =
             image == nil
@@ -30,13 +47,10 @@ final class PhotoStore {
     /// `nil`: показать нечего, причина в `state`. Снимок остаётся на месте.
     func analyze() async -> [FoodSuggestion]? {
         guard let image, state != .running else { return nil }
-        var weight: Decimal?
-        if scaleWeight.contains(where: { !$0.isWhitespace }) {
-            weight = Decimal(userText: scaleWeight)
-            guard let weight, weight > 0 else {
-                state = .failed(.init(text: "Проверь вес с весов: нужно число", fix: nil))
-                return nil
-            }
+        let weight = scaleGrams
+        if weight == nil, scaleWeight.contains(where: { !$0.isWhitespace }) {
+            state = .failed(.init(text: "Проверь вес с весов: нужно число", fix: nil))
+            return nil
         }
 
         state = .running
@@ -58,11 +72,17 @@ final class PhotoStore {
 
     private func analysis(of image: PreparedImage) async throws -> Analysis<PhotoResult> {
         if let analysis { return analysis }
-        let analysis = try await dependencies.vision().analyzePhoto(
-            image, frequentFoods: dependencies.frequentFoods)
-        // Пока ждали ответ, снимок могли заменить.
-        if self.image == image { self.analysis = analysis }
-        return analysis
+        do {
+            let analysis = try await dependencies.vision().analyzePhoto(
+                image, frequentFoods: dependencies.frequentFoods)
+            // Пока ждали ответ, снимок могли заменить.
+            if self.image == image { self.analysis = analysis }
+            if let queuedID { dependencies.queue.keep(PendingOutcome(analysis), for: queuedID) }
+            return analysis
+        } catch {
+            if let queuedID { dependencies.queue.keep(error, for: queuedID) }
+            throw error
+        }
     }
 }
 

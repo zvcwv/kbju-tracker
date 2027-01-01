@@ -27,7 +27,13 @@ final class AddFlow {
     let dependencies: Dependencies
     /// Прошлый день, в который добавляют еду. `nil`: сегодня.
     private let day: DayKey?
+    /// Снимок из очереди, с которым открыли окно.
+    let queued: PhotoQueue.Item?
     var path: [Step] = []
+    /// Снимок отложен или удалён, окно пора закрыть.
+    private(set) var isFinished = false
+    /// Почему не получилось отложить или удалить снимок.
+    var queueError: String?
     private(set) var confirm: ConfirmStore?
     /// Снимок, с которого распознали еду. `nil`: её вписали или выбрали.
     private(set) var photo: PreparedImage?
@@ -35,23 +41,52 @@ final class AddFlow {
     @ObservationIgnored var photoFrame: CGRect?
 
     private var work: Task<Void, Never>?
+    private var hasOpenedAnswer = false
 
     init(_ start: AddStart, _ dependencies: Dependencies, day: DayKey? = nil) {
         self.day = day
         self.start = start
         self.dependencies = dependencies
+        if case .pending(let item) = start { queued = item } else { queued = nil }
         switch start {
         case .food(let food): confirm = ConfirmStore([food], dependencies, day: day)
         case .entry(let entry): confirm = ConfirmStore(entry, dependencies)
-        case .photo, .label, .barcode, .text: break
+        case .photo, .label, .barcode, .text, .pending: break
         }
+    }
+
+    /// Ответ по снимку из очереди уже есть: один раз проходим мимо кнопки «Распознать».
+    /// Вернулся назад: экран остаётся на месте.
+    func takesReadyAnswer() -> Bool {
+        defer { hasOpenedAnswer = true }
+        return !hasOpenedAnswer && queued?.isReady == true
+    }
+
+    func deleteQueued() {
+        guard let queued else { return }
+        finish { try dependencies.queue.remove(queued.id) }
+    }
+
+    private func finish(_ change: () throws -> Void) {
+        // Второе касание, пока окно уезжает, не должно поставить снимок в очередь ещё раз.
+        guard !isFinished else { return }
+        do {
+            try change()
+            isFinished = true
+        } catch {
+            queueError = error.localizedDescription
+        }
+    }
+
+    private func confirmation(_ foods: [FoodSuggestion]) -> ConfirmStore {
+        ConfirmStore(foods, dependencies, day: day, pending: queued?.photo)
     }
 
     /// Показывает найденное на экране подтверждения.
     func review(_ foods: [FoodSuggestion], photo: PreparedImage? = nil) {
         guard path.last != .confirm else { return }
         self.photo = photo
-        confirm = ConfirmStore(foods, dependencies, day: day)
+        confirm = confirmation(foods)
         path.append(.confirm)
     }
 
@@ -73,7 +108,7 @@ final class AddFlow {
         guard isShowing(target) else { return }
         switch target {
         case .manual:
-            confirm = ConfirmStore([], dependencies, day: day)
+            confirm = confirmation([])
             confirm?.draft.add(values)
             photo = nil
             path.append(.confirm)

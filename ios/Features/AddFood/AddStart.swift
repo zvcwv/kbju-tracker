@@ -7,6 +7,8 @@ enum AddStart: Identifiable {
     case food(FoodSuggestion)
     /// Правка записи дневника.
     case entry(EntryRecord)
+    /// Снимок из очереди.
+    case pending(PhotoQueue.Item)
 
     /// Кнопки меню «+», снизу вверх самая частая ближе к пальцу.
     static let menu: [AddStart] = [.text, .barcode, .label, .photo]
@@ -19,6 +21,7 @@ enum AddStart: Identifiable {
         case .text: "text"
         case .food(let food): "food-\(food.id)"
         case .entry(let entry): "entry-\(entry.id)"
+        case .pending(let item): "pending-\(item.id)"
         }
     }
 
@@ -30,6 +33,7 @@ enum AddStart: Identifiable {
         case .text: "Текст и недавнее"
         case .food: "Проверь и запиши"
         case .entry: "Запись"
+        case .pending(let item): item.photo.kind == .photo ? "Фото еды" : "Этикетка"
         }
     }
 
@@ -40,6 +44,7 @@ enum AddStart: Identifiable {
         case .barcode: "barcode.viewfinder"
         case .text: "text.bubble"
         case .food, .entry: "fork.knife"
+        case .pending(let item): item.photo.kind == .photo ? "camera" : "text.viewfinder"
         }
     }
 }

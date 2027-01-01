@@ -10,7 +10,7 @@ struct PhotoView: View {
 
     init(_ flow: AddFlow) {
         self.flow = flow
-        _store = State(initialValue: PhotoStore(flow.dependencies))
+        _store = State(initialValue: PhotoStore(flow.dependencies, queued: flow.queued))
     }
 
     var body: some View {
@@ -41,11 +41,15 @@ struct PhotoView: View {
                     state: store.state, retry: analyze,
                     openSettings: { flow.path.append(.settings) })
                 Button("Ввести вручную") { flow.enterManually(amount: store.scaleWeight) }
+                DeleteQueuedButton(flow: flow)
             }
         }
         .themedForm()
         .navigationTitle("Фото еды")
         .keyboardDoneButton($isEditing)
+        .onAppear {
+            if flow.takesReadyAnswer() { analyze() }
+        }
     }
 
     private func analyze() {
