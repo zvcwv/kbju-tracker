@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Вкладки приложения. «Месяц» появится в фазе 5.
+/// Вкладки приложения.
 struct RootView: View {
     let dependencies: Dependencies
 
@@ -8,6 +8,9 @@ struct RootView: View {
         TabView {
             Tab("Сегодня", systemImage: "circle.circle") {
                 TodayView(dependencies)
+            }
+            Tab("Месяц", systemImage: "calendar") {
+                MonthView(dependencies)
             }
             Tab("Настройки", systemImage: "gearshape") {
                 SettingsView(dependencies)
