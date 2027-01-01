@@ -35,7 +35,7 @@ ios/
   App/                       вход, вкладки, Dependencies, Demo (поддельная сборка)
   Storage/                   модели SwiftData, LocalDiaryStore, миграции
   DesignSystem/              Theme, Motion, ProgressRing, KineticText, поля и полоски
-  Features/                  Today, AddFood (с подтверждением), Month, Settings
+  Features/                  Today (и прошлые дни), AddFood (с подтверждением), Month (календарь и вес), Settings
   Tests/                     тесты приложения и хранилища, идут в симуляторе
   UITests/
   Packages/KBJUCore/         логика без UI, тесты идут на Mac за секунды
@@ -93,7 +93,7 @@ protocol DiaryStore {
 
 Наружу `DiaryStore` отдаёт простые структуры (`EntryRecord`, `GoalRecord` и другие), а не объекты SwiftData. Те же структуры лежат в бэкапе. Правила записи (проверки, `dayKey`, время правки) живут в `EntryRecord` внутри `KBJUCore`, поэтому тестируются без симулятора.
 
-`Dependencies` собирает всё это один раз при запуске: `live()` настоящие части, `Demo` поддельные (база в памяти, часы стоят, сети нет). Поддельную сборку включает аргумент `--demo=day`, в Release её нет. Другие значения: `full`, `empty`, `limit`, `nokey`, `label`, `broken`. На ней идут превью, UI-тесты и скриншоты.
+`Dependencies` собирает всё это один раз при запуске: `live()` настоящие части, `Demo` поддельные (база в памяти, часы стоят, сети нет). Поддельную сборку включает аргумент `--demo=day`, в Release её нет. Другие значения: `full`, `empty`, `month` (60 дней еды и веса), `limit`, `nokey`, `label`, `broken`. На ней идут превью, UI-тесты и скриншоты.
 
 Дневник лежит в `Application Support/Diary/diary.store`. Адрес не меняется: по новому приложение увидит пустой дневник.
 
