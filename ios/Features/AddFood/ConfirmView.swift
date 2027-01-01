@@ -8,6 +8,7 @@ struct ConfirmView: View {
     let close: () -> Void
     let delete: (UUID) -> Void
     @FocusState private var isEditing: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ScrollView {
@@ -18,7 +19,9 @@ struct ConfirmView: View {
                 ForEach($store.draft.dishes) { $dish in
                     if dish.isRemoved {
                         RemovedDish(name: dish.food.name) {
-                            withAnimation(Motion.snappy) { dish.isRemoved = false }
+                            withAnimation(reduceMotion ? nil : Motion.snappy) {
+                                dish.isRemoved = false
+                            }
                         }
                     } else {
                         DishCard(
@@ -112,6 +115,7 @@ private struct DishCard: View {
     let canRemove: Bool
     let edit: () -> Void
     @State private var isSliding = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -132,7 +136,7 @@ private struct DishCard: View {
                 Button("Изменить: \(dish.food.name)", systemImage: "pencil", action: edit)
                 if canRemove {
                     Button("Убрать: \(dish.food.name)", systemImage: "xmark") {
-                        withAnimation(Motion.snappy) { dish.isRemoved = true }
+                        withAnimation(reduceMotion ? nil : Motion.snappy) { dish.isRemoved = true }
                     }
                 }
             }

@@ -12,6 +12,7 @@ struct TodayView: View {
     @State private var isSaved = false
     @Namespace private var space
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(_ dependencies: Dependencies, day: DayKey? = nil) {
         self.dependencies = dependencies
@@ -34,7 +35,7 @@ struct TodayView: View {
                 TodayContent(
                     summary: summary, isToday: day == nil, center: store.center,
                     recent: store.recent,
-                    space: space, tapRing: store.tapRing, open: open, delete: store.delete
+                    space: space, tapRing: store.tapRing, open: open, delete: delete
                 )
                 .overlay { menuBackdrop }
                 .overlay(alignment: .bottomTrailing) {
@@ -80,6 +81,13 @@ struct TodayView: View {
         }
     }
 
+    /// Строки сдвигаются плавно, а с Reduce Motion сразу встают на место.
+    private var change: Animation? { reduceMotion ? nil : Motion.snappy }
+
+    private func delete(_ id: UUID) {
+        withAnimation(change) { store.delete(id) }
+    }
+
     private func open(_ start: AddStart) {
         isSaved = false
         self.start = start
@@ -99,7 +107,7 @@ struct TodayView: View {
         if isMenuOpen {
             Theme.background.opacity(0.8)
                 .ignoresSafeArea()
-                .onTapGesture { withAnimation(Motion.snappy) { isMenuOpen = false } }
+                .onTapGesture { withAnimation(change) { isMenuOpen = false } }
                 .accessibilityHidden(true)
         }
     }
@@ -108,7 +116,7 @@ struct TodayView: View {
         if let entry = store.deleted, !isMenuOpen {
             HStack(spacing: 12) {
                 Text("Удалено: \(entry.name)").lineLimit(1)
-                Button("Вернуть") { withAnimation(Motion.snappy) { store.undoDelete() } }
+                Button("Вернуть") { withAnimation(change) { store.undoDelete() } }
                     .fontWeight(.semibold)
             }
             .padding(.horizontal, 20)
@@ -120,7 +128,7 @@ struct TodayView: View {
             .task(id: entry.id) {
                 try? await Task.sleep(for: .seconds(8))
                 guard !Task.isCancelled else { return }
-                withAnimation(Motion.snappy) { store.forgetDeleted() }
+                withAnimation(change) { store.forgetDeleted() }
             }
         }
     }
@@ -350,7 +358,7 @@ private struct MealCard: View {
                 .contextMenu {
                     Button("Изменить", systemImage: "pencil") { open(.entry(entry)) }
                     Button("Удалить", systemImage: "trash", role: .destructive) {
-                        withAnimation(Motion.snappy) { delete(entry.id) }
+                        delete(entry.id)
                     }
                 }
             }
