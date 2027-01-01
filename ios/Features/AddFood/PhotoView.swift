@@ -6,6 +6,7 @@ struct PhotoView: View {
     private let flow: AddFlow
     @State private var store: PhotoStore
     @FocusState private var isEditing: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(_ flow: AddFlow) {
         self.flow = flow
@@ -17,7 +18,8 @@ struct PhotoView: View {
             Section {
                 PhotoInput(
                     image: store.image, hint: "Сними тарелку сверху",
-                    isReading: store.state == .running
+                    isReading: store.state == .running,
+                    onMove: { flow.photoFrame = $0 }
                 ) { data in
                     flow.run { await store.use(data) }
                 }
@@ -49,7 +51,11 @@ struct PhotoView: View {
     private func analyze() {
         isEditing = false
         flow.run {
-            if let foods = await store.analyze() { flow.review(foods) }
+            guard let foods = await store.analyze() else { return }
+            // Экран не выезжает сбоку: вместо него летит снимок.
+            withTransaction(\.disablesAnimations, !reduceMotion) {
+                flow.review(foods, photo: store.image)
+            }
         }
     }
 }

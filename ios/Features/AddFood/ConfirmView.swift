@@ -12,6 +12,9 @@ struct ConfirmView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: Theme.spacing) {
+                if let photo = flow.photo, let image = UIImage(data: photo.jpeg) {
+                    FlyingPhoto(image: image, source: flow.photoFrame)
+                }
                 ForEach($store.draft.dishes) { $dish in
                     if dish.isRemoved {
                         RemovedDish(name: dish.food.name) {

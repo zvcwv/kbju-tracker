@@ -29,6 +29,10 @@ final class AddFlow {
     private let day: DayKey?
     var path: [Step] = []
     private(set) var confirm: ConfirmStore?
+    /// Снимок, с которого распознали еду. `nil`: её вписали или выбрали.
+    private(set) var photo: PreparedImage?
+    /// Где этот снимок был на экране.
+    @ObservationIgnored var photoFrame: CGRect?
 
     private var work: Task<Void, Never>?
 
@@ -44,8 +48,9 @@ final class AddFlow {
     }
 
     /// Показывает найденное на экране подтверждения.
-    func review(_ foods: [FoodSuggestion]) {
+    func review(_ foods: [FoodSuggestion], photo: PreparedImage? = nil) {
         guard path.last != .confirm else { return }
+        self.photo = photo
         confirm = ConfirmStore(foods, dependencies, day: day)
         path.append(.confirm)
     }
@@ -70,6 +75,7 @@ final class AddFlow {
         case .manual:
             confirm = ConfirmStore([], dependencies, day: day)
             confirm?.draft.add(values)
+            photo = nil
             path.append(.confirm)
         case .newDish:
             confirm?.draft.add(values)

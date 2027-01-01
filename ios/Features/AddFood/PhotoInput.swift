@@ -8,6 +8,8 @@ struct PhotoInput: View {
     let hint: String
     /// Идёт распознавание: снимок пока не заменить, по нему бежит блик.
     let isReading: Bool
+    /// Где на экране снимок: отсюда он перелетит на подтверждение.
+    let onMove: (CGRect) -> Void
     let onPhoto: (Data) -> Void
 
     @State private var isCameraOpen = false
@@ -23,6 +25,9 @@ struct PhotoInput: View {
                     .scaledToFit()
                     .scanShine(isReading)
                     .clipShape(.rect(cornerRadius: 16))
+                    .onGeometryChange(
+                        for: CGRect.self, of: { $0.frame(in: .global) }, action: onMove
+                    )
                     .frame(maxWidth: .infinity, maxHeight: 280)
                     .accessibilityLabel("Снимок")
             } else {

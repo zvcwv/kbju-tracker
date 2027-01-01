@@ -6,6 +6,7 @@ struct LabelView: View {
     private let flow: AddFlow
     @State private var store: LabelStore
     @FocusState private var isEditing: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(_ flow: AddFlow, barcode: Barcode?) {
         self.flow = flow
@@ -17,7 +18,8 @@ struct LabelView: View {
             Section {
                 PhotoInput(
                     image: store.image, hint: "Сними таблицу с КБЖУ",
-                    isReading: store.state == .running
+                    isReading: store.state == .running,
+                    onMove: { flow.photoFrame = $0 }
                 ) { data in
                     flow.run { await store.use(data) }
                 }
@@ -94,7 +96,9 @@ struct LabelView: View {
     private func show(_ food: FoodSuggestion?) {
         guard let food else { return }
         isEditing = false
-        flow.review([food])
+        withTransaction(\.disablesAnimations, !reduceMotion) {
+            flow.review([food], photo: store.image)
+        }
     }
 }
 
