@@ -25,6 +25,19 @@ final class TodayUITests: XCTestCase {
         screen.photo("many")
     }
 
+    func testDeletedEntryComesBack() {
+        let screen = Screen(self, demo: "day")
+        let row = screen.row("Молоко")
+        screen.reach(row)
+        row.press(forDuration: 1)
+        screen.tap(screen.app.buttons["Удалить"])
+        screen.see("Удалено: Молоко")
+        sleep(1)
+        screen.photo("undo")
+        screen.tap(screen.app.buttons["Вернуть"])
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+    }
+
     func testBrokenDatabaseIsExplained() {
         let screen = Screen(self, demo: "broken")
         screen.see("Дневник не открылся")
