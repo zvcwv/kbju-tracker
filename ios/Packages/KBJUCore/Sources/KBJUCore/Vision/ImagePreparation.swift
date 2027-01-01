@@ -51,3 +51,14 @@ public enum ImagePreparation {
         return CGImageDestinationFinalize(destination) ? data as Data : nil
     }
 }
+
+extension PreparedImage {
+    /// Снимок, который уже готовили и сохранили в файл. Второй раз не сжимается.
+    /// `nil`: файл испорчен.
+    public init?(saved jpeg: Data) {
+        guard let source = CGImageSourceCreateWithData(jpeg as CFData, nil),
+            let image = CGImageSourceCreateImageAtIndex(source, 0, nil)
+        else { return nil }
+        self.init(jpeg: jpeg, width: image.width, height: image.height)
+    }
+}

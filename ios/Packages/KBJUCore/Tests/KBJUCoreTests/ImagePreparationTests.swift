@@ -24,6 +24,13 @@ struct ImagePreparationTests {
         #expect(image.height == 200)
     }
 
+    @Test func savedPhotoIsReadBackUnchanged() throws {
+        let image = try ImagePreparation.prepare(photo(width: 300, height: 200))
+
+        #expect(PreparedImage(saved: image.jpeg) == image)
+        #expect(PreparedImage(saved: Data("не картинка".utf8)) == nil)
+    }
+
     /// Телефон хранит снимок боком и пишет поворот в EXIF. После очистки EXIF поворот
     /// должен быть уже в самой картинке.
     @Test func rotationIsApplied() throws {
