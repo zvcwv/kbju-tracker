@@ -20,6 +20,10 @@ struct Screen {
         app.tabBars.buttons["Сегодня"].tap()
     }
 
+    func openMonth() {
+        app.tabBars.buttons["Месяц"].tap()
+    }
+
     /// Ждёт элемент и касается его.
     func tap(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(
