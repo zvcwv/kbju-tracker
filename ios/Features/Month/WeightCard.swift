@@ -70,6 +70,9 @@ struct WeightCard: View {
                 GoalView(dependencies, suggestedKcal: kcal)
             }
             .font(.subheadline.weight(.semibold))
+            // Меньше 44 пунктов пальцем не попасть.
+            .frame(minHeight: 44)
+            .contentShape(.rect)
         }
     }
 }
