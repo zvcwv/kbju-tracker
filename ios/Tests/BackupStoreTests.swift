@@ -151,4 +151,13 @@ struct BackupStoreTests {
                     finalJSON: "{}", createdAt: clock.now)
             ])
     }
+
+    @Test func tableIsMadeFromTheDiary() throws {
+        let dependencies = try Demo.day.dependencies()
+        let table = BackupStore(dependencies).table
+
+        #expect(table.name == "kbju-2026-12-31.csv")
+        #expect(try table.make() == dependencies.diary.exportCSV())
+        #expect(try table.make().contains("Шин рамён"))
+    }
 }

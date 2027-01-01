@@ -29,6 +29,18 @@ final class BackupStore {
 
     var fileName: String { BackupCodec.fileName(for: dependencies.today) }
 
+    /// Ошибку внутри системного меню не видно, поэтому экран показывает её сам.
+    var table: DiaryTable {
+        DiaryTable(name: "kbju-\(dependencies.today).csv") {
+            do {
+                return try self.dependencies.diary.exportCSV()
+            } catch {
+                self.error = error.localizedDescription
+                throw error
+            }
+        }
+    }
+
     func load() {
         attempt {
             reminder = BackupReminder(

@@ -67,6 +67,9 @@ struct SettingsView: View {
         Section {
             Button("Экспорт в файл", action: backup.makeFile)
             Button("Импорт из файла") { isImporting = true }
+            ShareLink(item: backup.table, preview: SharePreview(backup.table.name)) {
+                Text("Таблица для Excel (CSV)")
+            }
             if let message = backup.message {
                 Label(message, systemImage: "checkmark.circle.fill")
             }
