@@ -20,6 +20,22 @@ struct ConfirmStoreTests {
         #expect(try dependencies.diary.day(dependencies.today).entries.map(\.name) == ["Рис"])
     }
 
+    /// Сняли утром, распознали вечером: запись за утро.
+    @Test func queuedPhotoIsSavedForTheTimeItWasTaken() throws {
+        let dependencies = try demoDependencies()
+        let photo = PendingPhoto(
+            id: UUID(), kind: .photo, scaleGrams: nil,
+            eatenAt: moment("2026-12-30T08:15:00+09:00"))
+
+        let store = ConfirmStore([food("Рис")], dependencies, pending: photo)
+        #expect(store.draft.meal == .breakfast)
+        #expect(store.save())
+
+        #expect(
+            try dependencies.diary.day(dayKey("2026-12-30")).entries.map(\.name) == ["Рис"])
+        #expect(try dependencies.diary.day(dependencies.today).entries.isEmpty)
+    }
+
     @Test func wrongAmountIsNotSaved() throws {
         let dependencies = try demoDependencies()
         let store = ConfirmStore([food("Рис")], dependencies)
