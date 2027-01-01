@@ -13,8 +13,13 @@ final class GoalStore {
 
     private let diary: any DiaryStore
     private let today: () -> DayKey
+    /// Число из подсказки по весу. В дневник попадёт только после «Сохранить».
+    private let suggestedKcal: Decimal?
 
-    init(diary: any DiaryStore, today: @escaping () -> DayKey) {
+    init(
+        diary: any DiaryStore, today: @escaping () -> DayKey, suggestedKcal: Decimal? = nil
+    ) {
+        self.suggestedKcal = suggestedKcal
         self.diary = diary
         self.today = today
     }
@@ -22,7 +27,7 @@ final class GoalStore {
     func load() {
         do {
             let goal = try diary.day(today()).goal
-            kcal = goal.kcal.shortText
+            kcal = (suggestedKcal ?? goal.kcal).shortText
             protein = goal.proteinG.shortText
             carbs = goal.carbsG.shortText
             fat = goal.fatG.shortText

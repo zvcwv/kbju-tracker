@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 struct GoalView: View {
@@ -5,9 +6,11 @@ struct GoalView: View {
     @FocusState private var isEditing: Bool
     @Environment(\.dismiss) private var dismiss
 
-    init(_ dependencies: Dependencies) {
+    init(_ dependencies: Dependencies, suggestedKcal: Decimal? = nil) {
         _store = State(
-            initialValue: GoalStore(diary: dependencies.diary, today: { dependencies.today }))
+            initialValue: GoalStore(
+                diary: dependencies.diary, today: { dependencies.today },
+                suggestedKcal: suggestedKcal))
     }
 
     var body: some View {

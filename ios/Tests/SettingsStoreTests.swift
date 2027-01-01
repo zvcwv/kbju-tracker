@@ -22,6 +22,20 @@ struct GoalStoreTests {
         #expect(goal.fatG == 70)
     }
 
+    /// Подсказка по весу только заполняет поле, цель меняет сам пользователь.
+    @Test func suggestedGoalWaitsForSaving() throws {
+        let dependencies = try Demo.empty.dependencies()
+        let store = GoalStore(
+            diary: dependencies.diary, today: { dependencies.today }, suggestedKcal: 2750)
+        store.load()
+
+        #expect(store.kcal == "2750")
+        #expect(store.protein == "120")
+        #expect(try dependencies.diary.day(dependencies.today).goal.kcal == 2600)
+        #expect(store.save())
+        #expect(try dependencies.diary.day(dependencies.today).goal.kcal == 2750)
+    }
+
     @Test(arguments: ["", "много", "0", "30002600"])
     func wrongGoalIsNotSaved(kcal: String) throws {
         let dependencies = try Demo.empty.dependencies()
