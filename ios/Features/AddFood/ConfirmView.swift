@@ -111,6 +111,7 @@ private struct DishCard: View {
     @Binding var dish: MealDraft.Dish
     let canRemove: Bool
     let edit: () -> Void
+    @State private var isSliding = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -140,6 +141,7 @@ private struct DishCard: View {
             .buttonBorderShape(.circle)
 
             NumberField(title: "Вес", unit: unit, text: $dish.amountText)
+            slider
             HStack {
                 Button("−25 %") { dish.changeAmount(byPercent: -25) }
                 Button("+25 %") { dish.changeAmount(byPercent: 25) }
@@ -167,6 +169,23 @@ private struct DishCard: View {
             }
         }
         .card()
+    }
+
+    /// КБЖУ меняются вместе с пальцем, каждые 10 г телефон коротко вздрагивает.
+    private var slider: some View {
+        Slider(
+            value: Binding(get: { dish.sliderValue }, set: { dish.slide(to: $0) }),
+            in: dish.sliderRange
+        ) {
+            Text("Вес: \(dish.food.name)")
+        } onEditingChanged: {
+            isSliding = $0
+        }
+        .accessibilityValue("\(dish.amountText) \(unit)")
+        .sensoryFeedback(trigger: Int(dish.sliderValue / 10)) { _, _ in
+            // Вес печатают или жмут «+25 %»: вибрация ни к чему.
+            isSliding ? .selection : nil
+        }
     }
 
     private var unit: String { dish.food.unit.title }
