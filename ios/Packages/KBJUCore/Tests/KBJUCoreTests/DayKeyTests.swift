@@ -104,6 +104,12 @@ struct MonthKeyTests {
         #expect(days.last?.description == "\(text)-\(count)")
     }
 
+    /// Июнь 2026 начинается в понедельник, ноябрь 2026 в воскресенье, декабрь во вторник.
+    @Test(arguments: [("2026-06", 0), ("2026-12", 1), ("2026-11", 6)])
+    func blanksBeforeTheFirstDay(text: String, count: Int) {
+        #expect(month(text).leadingBlanks == count)
+    }
+
     @Test func neighboursAcrossYear() {
         #expect(month("2026-12").next == month("2027-01"))
         #expect(month("2027-01").previous == month("2026-12"))

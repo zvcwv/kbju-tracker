@@ -66,6 +66,15 @@ public struct MonthKey: Hashable, Sendable {
         (1...dayCount).map { DayKey(month: self, day: $0) }
     }
 
+    /// Пустые клетки календаря перед первым числом. Неделя начинается с понедельника, какой бы
+    /// регион ни стоял в телефоне.
+    public var leadingBlanks: Int {
+        let calendar = Calendar.gregorian(.gmt)
+        let first = calendar.date(from: DateComponents(year: year, month: number, day: 1))
+        // У Apple воскресенье это 1, понедельник 2.
+        return first.map { (calendar.component(.weekday, from: $0) + 5) % 7 } ?? 0
+    }
+
     public var next: MonthKey {
         number == 12
             ? MonthKey(year: year + 1, number: 1) : MonthKey(year: year, number: number + 1)
