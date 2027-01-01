@@ -28,6 +28,20 @@ struct GoalAdviceTests {
         #expect(GoalAdvice.make(weights: weights, today: today, goalChangedOn: nil) == .keep)
     }
 
+    @Test func adviceOffersANewGoal() {
+        #expect(GoalAdvice.raiseKcal(by: 150).suggestedKcal(from: 2600) == 2750)
+        #expect(GoalAdvice.lowerKcal(by: 100).suggestedKcal(from: 2600) == 2500)
+        #expect(GoalAdvice.lowerKcal(by: 100).suggestedKcal(from: 80) == nil)
+        #expect(GoalAdvice.keep.suggestedKcal(from: 2600) == nil)
+        #expect(GoalAdvice.tooEarly.suggestedKcal(from: 2600) == nil)
+    }
+
+    @Test func adviceSaysWhy() {
+        #expect(GoalAdvice.raiseKcal(by: 150).text().contains("меньше чем на 0,2 кг"))
+        #expect(GoalAdvice.lowerKcal(by: 100).text().contains("больше чем на 0,5 кг"))
+        #expect(GoalAdvice.notEnoughData.text().contains("3 раза в неделю"))
+    }
+
     @Test func threeWeighInsEachWeekAreRequired() {
         let first = week(from: "2027-01-01", kg: "70")
         let second = week(from: "2027-01-08", kg: "70.3")

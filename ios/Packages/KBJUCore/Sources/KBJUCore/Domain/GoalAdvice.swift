@@ -43,3 +43,32 @@ public enum GoalAdvice: Sendable, Equatable {
         return .keep
     }
 }
+
+extension GoalAdvice {
+    /// Новая цель, которую предлагаем. `nil`: менять нечего.
+    public func suggestedKcal(from goal: Decimal) -> Decimal? {
+        switch self {
+        case .raiseKcal(let amount): goal + amount
+        case .lowerKcal(let amount): goal > amount ? goal - amount : nil
+        case .notEnoughData, .tooEarly, .keep: nil
+        }
+    }
+
+    public func text(rules: Rules = Rules()) -> String {
+        switch self {
+        case .notEnoughData:
+            "Взвешивайся хотя бы \(rules.minWeighIns) раза в неделю. Через две недели появится "
+                + "подсказка по калориям."
+        case .tooEarly:
+            "Цель недавно менялась. Подсказка появится, когда пройдёт неделя."
+        case .raiseKcal(let amount):
+            "За неделю средний вес вырос меньше чем на \(rules.normalGrowth.lowerBound.shortText) "
+                + "кг. Можно добавить \(amount.wholeText) ккал."
+        case .lowerKcal(let amount):
+            "За неделю средний вес вырос больше чем на \(rules.normalGrowth.upperBound.shortText) "
+                + "кг. Можно убрать \(amount.wholeText) ккал."
+        case .keep:
+            "Вес растёт в хорошем темпе. Цель менять не нужно."
+        }
+    }
+}
