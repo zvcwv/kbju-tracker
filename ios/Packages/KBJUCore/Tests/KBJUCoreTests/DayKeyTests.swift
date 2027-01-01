@@ -74,6 +74,24 @@ struct DayKeyTests {
         #expect(day("2027-01-13").adding(days: -13) == day("2026-12-31"))
     }
 
+    @Test func sameTimeOnAnotherDay() {
+        let evening = date("2026-12-31T19:30:00+09:00")
+
+        #expect(
+            day("2026-12-30").moment(at: evening, timeZone: seoul)
+                == date("2026-12-30T19:30:00+09:00"))
+    }
+
+    /// 8 марта в Лос-Анджелесе после 1:59 сразу 3:00. День всё равно тот же.
+    @Test func missingHourStaysInTheSameDay() {
+        let losAngeles = zone("America/Los_Angeles")
+        let night = date("2026-03-09T02:30:00-07:00")
+
+        let moment = day("2026-03-08").moment(at: night, timeZone: losAngeles)
+
+        #expect(DayKey(date: moment, timeZone: losAngeles) == day("2026-03-08"))
+    }
+
     @Test func daysAreOrdered() {
         #expect(day("2026-09-30") < day("2026-10-01"))
         #expect(day("2026-12-31") < day("2027-01-01"))

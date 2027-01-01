@@ -40,6 +40,16 @@ public struct DayKey: Hashable, Sendable {
         }
         return DayKey(date: moved, timeZone: .gmt)
     }
+
+    /// То же время суток, но в этот день: еду за вчера записывают сегодня.
+    public func moment(at time: Date, timeZone: TimeZone) -> Date {
+        let calendar = Calendar.gregorian(timeZone)
+        var parts = calendar.dateComponents([.hour, .minute, .second], from: time)
+        parts.year = year
+        parts.month = month.number
+        parts.day = day
+        return calendar.date(from: parts) ?? time
+    }
 }
 
 /// Календарный месяц: `2026-12`.
