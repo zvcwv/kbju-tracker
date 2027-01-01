@@ -92,6 +92,8 @@ final class AddFoodUITests: XCTestCase {
 
     func testEditDeleteAndUndo() {
         let screen = Screen(self, demo: "day")
+        // Обед ниже экрана, а список рисует только видимое.
+        screen.reach(screen.row("Куриная грудка"))
         screen.tap(screen.row("Куриная грудка"))
         screen.type("100", into: screen.app.textFields["Вес"], replacing: true)
         screen.photo("edit")

@@ -348,7 +348,8 @@ private struct MealCard: View {
     let delete: (UUID) -> Void
 
     var body: some View {
-        VStack(spacing: 14) {
+        // Ленивый: в дне может быть и 200 записей, а на экране их десять.
+        LazyVStack(spacing: 14) {
             HStack {
                 Text(group.meal.title)
                 Spacer()

@@ -12,6 +12,8 @@
         case empty
         /// 60 дней еды и веса.
         case month
+        /// 200 записей за один день: проверить прокрутку.
+        case many
         /// Дневной лимит распознавания кончился.
         case limit
         /// Ключ ещё не вписан.
@@ -66,7 +68,7 @@
             switch self {
             case .limit: .dailyLimit(resetsAt: GeminiQuota.nextReset(after: Self.now))
             case .nokey: .noKey
-            case .day, .full, .empty, .month, .label, .broken: nil
+            case .day, .full, .empty, .month, .many, .label, .broken: nil
             }
         }
 
@@ -84,6 +86,7 @@
             case .empty, .nokey, .label, .broken: []
             case .day, .limit: Self.meals
             case .month: Self.twoMonths
+            case .many: Self.manyEntries
             case .full:
                 Self.meals + [
                     Self.food(
@@ -102,6 +105,12 @@
 
         /// Ужин то больше, то меньше, каждый девятый день пропущен.
         private static let twoMonths: [EntryDraft] = (0..<60).filter { $0 % 9 != 5 }.flatMap(oneDay)
+
+        /// По 50 записей на приём пищи, у каждой свой номер.
+        private static let manyEntries: [EntryDraft] = (1...200).map { number in
+            let meal = Meal.allCases[(number - 1) / 50]
+            return food("Блюдо \(number)", nil, 10, (130, 3, 28, 0), .manual, meal, 8)
+        }
 
         private static func oneDay(daysAgo: Int) -> [EntryDraft] {
             let dinner: Decimal = [600, 720, 680, 780, 640][daysAgo % 5]

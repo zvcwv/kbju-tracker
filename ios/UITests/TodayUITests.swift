@@ -16,6 +16,15 @@ final class TodayUITests: XCTestCase {
         XCTAssertEqual(rings.value as? String, "съедено 2672 из 2600 ккал")
     }
 
+    func testTwoHundredEntriesScrollToTheLast() {
+        let screen = Screen(self, demo: "many")
+        let last = screen.row("Блюдо 200")
+        XCTAssertTrue(screen.app.buttons["rings"].waitForExistence(timeout: 10))
+        for _ in 0..<40 where !last.exists { screen.app.swipeUp(velocity: .fast) }
+        XCTAssertTrue(last.exists)
+        screen.photo("many")
+    }
+
     func testBrokenDatabaseIsExplained() {
         let screen = Screen(self, demo: "broken")
         screen.see("Дневник не открылся")

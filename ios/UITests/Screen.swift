@@ -6,9 +6,14 @@ struct Screen {
     let app = XCUIApplication()
     private let test: XCTestCase
 
-    init(_ test: XCTestCase, demo: String) {
+    init(_ test: XCTestCase, demo: String, largeText: Bool = false) {
         self.test = test
         app.launchArguments = ["--demo=\(demo)"]
+        if largeText {
+            app.launchArguments += [
+                "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL",
+            ]
+        }
         app.launch()
     }
 
@@ -30,6 +35,12 @@ struct Screen {
             element.waitForExistence(timeout: 10), "Нет на экране: \(element)", file: file,
             line: line)
         element.tap()
+    }
+
+    /// Листает вниз, пока элемент не покажется: с крупным шрифтом он бывает ниже экрана.
+    func reach(_ element: XCUIElement) {
+        _ = element.waitForExistence(timeout: 3)
+        for _ in 0..<6 where !(element.exists && element.isHittable) { app.swipeUp() }
     }
 
     /// Раскрывает «+» и выбирает способ.
