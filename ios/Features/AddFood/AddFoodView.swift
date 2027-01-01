@@ -5,13 +5,15 @@ import SwiftUI
 struct AddFoodView: View {
     @State private var flow: AddFlow
     @Environment(\.dismiss) private var dismiss
+    private let saved: () -> Void
     private let delete: (UUID) -> Void
 
     init(
         _ start: AddStart, _ dependencies: Dependencies, day: DayKey? = nil,
-        delete: @escaping (UUID) -> Void
+        saved: @escaping () -> Void = {}, delete: @escaping (UUID) -> Void
     ) {
         _flow = State(initialValue: AddFlow(start, dependencies, day: day))
+        self.saved = saved
         self.delete = delete
     }
 
@@ -54,7 +56,11 @@ struct AddFoodView: View {
     @ViewBuilder private var confirm: some View {
         if let store = flow.confirm {
             ConfirmView(
-                store: store, flow: flow, close: { dismiss() },
+                store: store, flow: flow,
+                close: {
+                    saved()
+                    dismiss()
+                },
                 delete: { id in
                     delete(id)
                     dismiss()

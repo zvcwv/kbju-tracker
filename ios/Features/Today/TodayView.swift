@@ -9,6 +9,8 @@ struct TodayView: View {
     @State private var store: TodayStore
     @State private var start: AddStart?
     @State private var isMenuOpen = false
+    @State private var isSaved = false
+    @Namespace private var space
     @Environment(\.scenePhase) private var scenePhase
 
     init(_ dependencies: Dependencies, day: DayKey? = nil) {
@@ -32,11 +34,11 @@ struct TodayView: View {
                 TodayContent(
                     summary: summary, isToday: day == nil, center: store.center,
                     recent: store.recent,
-                    tapRing: store.tapRing, open: { start = $0 }, delete: store.delete
+                    space: space, tapRing: store.tapRing, open: open, delete: store.delete
                 )
                 .overlay { menuBackdrop }
                 .overlay(alignment: .bottomTrailing) {
-                    AddMenu(isOpen: $isMenuOpen) { start = $0 }
+                    AddMenu(isOpen: $isMenuOpen, open: open)
                         .padding(Theme.spacing)
                 }
                 .overlay(alignment: .bottomLeading) { undoBar }
@@ -62,7 +64,10 @@ struct TodayView: View {
             Task { @MainActor in store.load() }
         }
         .sheet(item: $start, onDismiss: store.load) { start in
-            AddFoodView(start, dependencies, day: day, delete: store.delete)
+            AddFoodView(
+                start, dependencies, day: day, saved: landInRings, delete: store.delete
+            )
+            .zoomTransition(from: isSaved ? TodayContent.ringsID : "", in: space)
         }
         .alert(
             "Не получилось",
@@ -72,6 +77,20 @@ struct TodayView: View {
             Button("Понятно") {}
         } message: {
             Text(store.error ?? "")
+        }
+    }
+
+    private func open(_ start: AddStart) {
+        isSaved = false
+        self.start = start
+    }
+
+    /// Окно с едой сжимается к кольцам, и они дорастают, не дожидаясь конца перехода.
+    private func landInRings() {
+        isSaved = true
+        Task {
+            try? await Task.sleep(for: .milliseconds(350))
+            store.load()
         }
     }
 
@@ -108,10 +127,14 @@ struct TodayView: View {
 }
 
 private struct TodayContent: View {
+    static let ringsID = "rings"
+
     let summary: DaySummary
     let isToday: Bool
     let center: RingCenter
     let recent: [FoodSuggestion]
+    /// Записанная еда улетает в кольца.
+    let space: Namespace.ID
     let tapRing: () -> Void
     let open: (AddStart) -> Void
     let delete: (UUID) -> Void
@@ -211,6 +234,7 @@ private struct TodayContent: View {
             }
             .frame(maxWidth: 260)
             .contentShape(.circle)
+            .matchedTransitionSource(id: Self.ringsID, in: space)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(summary.kcalSpoken). \(summary.proteinSpoken)")
