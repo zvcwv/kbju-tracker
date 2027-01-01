@@ -6,7 +6,8 @@ import SwiftUI
 struct PhotoInput: View {
     let image: PreparedImage?
     let hint: String
-    let isDisabled: Bool
+    /// Идёт распознавание: снимок пока не заменить, по нему бежит блик.
+    let isReading: Bool
     let onPhoto: (Data) -> Void
 
     @State private var isCameraOpen = false
@@ -20,8 +21,9 @@ struct PhotoInput: View {
                 Image(uiImage: photo)
                     .resizable()
                     .scaledToFit()
-                    .frame(maxWidth: .infinity, maxHeight: 280)
+                    .scanShine(isReading)
                     .clipShape(.rect(cornerRadius: 16))
+                    .frame(maxWidth: .infinity, maxHeight: 280)
                     .accessibilityLabel("Снимок")
             } else {
                 Label(hint, systemImage: "camera.viewfinder")
@@ -43,7 +45,7 @@ struct PhotoInput: View {
             }
             .buttonStyle(.bordered)
             .buttonBorderShape(.capsule)
-            .disabled(isDisabled)
+            .disabled(isReading)
         }
         .onAppear {
             guard CameraPicker.isAvailable, image == nil, !wasOpened else { return }

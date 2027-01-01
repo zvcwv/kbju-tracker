@@ -17,7 +17,7 @@ struct PhotoView: View {
             Section {
                 PhotoInput(
                     image: store.image, hint: "Сними тарелку сверху",
-                    isDisabled: store.state == .running
+                    isReading: store.state == .running
                 ) { data in
                     flow.run { await store.use(data) }
                 }

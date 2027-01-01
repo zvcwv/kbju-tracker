@@ -17,7 +17,7 @@ struct LabelView: View {
             Section {
                 PhotoInput(
                     image: store.image, hint: "Сними таблицу с КБЖУ",
-                    isDisabled: store.state == .running
+                    isReading: store.state == .running
                 ) { data in
                     flow.run { await store.use(data) }
                 }
