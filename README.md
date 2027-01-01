@@ -1,7 +1,7 @@
 # KBJU Tracker
 
 [![check](https://github.com/zvcwv/kbju-tracker/actions/workflows/check.yml/badge.svg)](https://github.com/zvcwv/kbju-tracker/actions/workflows/check.yml)
-![Phase 6 of 7 done](https://img.shields.io/badge/status-phase%206%20of%207%20done-2F6BFF)
+![Version 1.0.0, phase 7 of 7 done](https://img.shields.io/badge/version_1.0.0-phase%207%20of%207%20done-2F6BFF)
 ![iOS 26+](https://img.shields.io/badge/iOS-26%2B-171A1F)
 ![Swift 6](https://img.shields.io/badge/Swift-6-FF7A45)
 ![No third-party dependencies](https://img.shields.io/badge/dependencies-none-55C2FF)
@@ -13,11 +13,11 @@ KBJU (КБЖУ) is the Russian abbreviation for calories, protein, fat and carbs
 > [!IMPORTANT]
 > ### 📍 Where the project is now
 >
-> **✅ Phase 6 is done and committed** (January 1, 2027). Rings, numbers and screens now move: a second lap after 100%, a photo that flies to the confirmation screen, a meal that shrinks into the rings. VoiceOver, Reduce Motion and large text work on every screen.
+> **✅ Phase 7 is done and committed** (January 2, 2027). The code for version 1.0.0 is complete. A photo taken without a connection now waits in a queue and is recognised later.
 >
-> **⏭️ Next: phase 7, offline photo queue and the version 1 release.**
+> **⏭️ Next: checks on a real iPhone.** They are listed in [NOTES.md](NOTES.md). Version 2 isn't started.
 >
-> **Not verified yet:** the camera, barcode scanner, haptics and animation smoothness on a real iPhone, and live Gemini answers. So far recognition has only run on recorded and fake responses.
+> **Not verified yet:** the camera, barcode scanner, haptics, animation smoothness and airplane mode on a real iPhone, and live Gemini answers. So far recognition has only run on recorded and fake responses.
 >
 > The full task list is in [TODO.md](TODO.md).
 
@@ -25,6 +25,7 @@ KBJU (КБЖУ) is the Russian abbreviation for calories, protein, fat and carbs
   <img src="docs/screens/today.png" width="230" alt="Today screen: calorie and protein rings, carb and fat bars, meals of the day">
   <img src="docs/screens/menu.png" width="230" alt="Add menu: text and recent, barcode, label, meal photo">
   <img src="docs/screens/confirm.png" width="230" alt="Confirmation: rice, 200 g, 260 kcal, marked as approximate">
+  <img src="docs/screens/queue.png" width="230" alt="Today screen with a card of waiting photos: one ready to check, one waiting for a connection, one not recognised">
   <img src="docs/screens/month.png" width="230" alt="Month: calendar with small rings, averages and days on goal">
   <img src="docs/screens/weight.png" width="230" alt="Weight: chart for three months and advice to add 150 kcal">
 </p>
@@ -76,7 +77,7 @@ Version 1 is free to run and has no server:
 | Weight chart and goal advice | ✅ | ✅ |
 | CSV export through the share sheet | ✅ | ✅ |
 | Animations, VoiceOver, Reduce Motion, large text | ✅ | ✅ |
-| Photo queue for when there is no connection | – | Phase 7 |
+| Photo queue for when there is no connection | ✅ | ✅ |
 
 "Logic" means the code is written and covered by tests. The camera and scanner screens exist but haven't been tried on a real iPhone. Gemini has only been tested on responses built from its documentation, **not on live requests yet**. The Open Food Facts parser is tested on real recorded responses.
 
@@ -130,6 +131,28 @@ Korean packages may list values per 100 g, per serving or per package. If the ba
 - Nutrition that Open Food Facts itself estimated from ingredients isn't used.
 - A barcode's check digit is verified before any request is sent.
 
+### A photo can wait for a connection
+
+```mermaid
+stateDiagram-v2
+  direction LR
+  [*] --> Waiting: no connection
+  Waiting --> Ready: online, recognised
+  Waiting --> Paused: daily limit used up
+  Paused --> Waiting: limit resets
+  Waiting --> Stopped: any other error
+  Stopped --> Waiting: you try again
+  Ready --> [*]: you confirm
+  Stopped --> [*]: manual entry or delete
+```
+
+With no connection, one tap puts the photo in a queue on the Today screen. The app recognises it when the phone is back online and the app is open.
+
+- **One photo is one request.** The answer is stored next to the photo, so a restart doesn't spend the free limit again.
+- **The queue never writes to the diary.** You still check the result and tap save.
+- **The meal is saved for the time of the photo**, even if it is recognised the next day.
+- **Saving and leaving the queue is one database operation**, so a crash can't produce a duplicate.
+
 ## Goals and rings
 
 The outer ring is calories, the inner one is protein. Tap them to switch the centre between remaining, eaten and percent.
@@ -155,7 +178,7 @@ The diary must not depend on AI, so manual entry is always the way out.
 | Free daily limit used up | Says when it resets, in your time zone; what you typed moves to manual entry |
 | Gemini overloaded | Retries once after 2 seconds, then shows an error |
 | Wrong key | Explains that a new key may need a minute to start working |
-| No connection | History, goals and backup still work, as do products scanned before |
+| No connection | A photo can wait in the queue. The diary, recent foods, manual entry, goals and backup still work, as do products scanned before |
 | Product not in the database | Suggests taking a photo of the label |
 | Database doesn't open | Shows an error, offers to save a copy of the files, never deletes them |
 
@@ -232,7 +255,7 @@ Choose an iPhone simulator and press Run. No key or account is needed.
 --demo=day
 ```
 
-Other values are `full`, `empty`, `month` (60 days of food and weight), `many` (200 entries in one day), `limit` (daily limit used up), `nokey`, `label` (unclear label) and `broken`. The simulator has no working camera, so photo screens there have a sample picture button.
+Other values are `full`, `empty`, `month` (60 days of food and weight), `many` (200 entries in one day), `limit` (daily limit used up), `nokey`, `label` (unclear label) `offline` (no connection), `queue` (photos waiting) and `broken`. The simulator has no working camera, so photo screens there have a sample picture button.
 
 **On your iPhone.** A free Apple ID is enough. Copy the example config and fill in your team and bundle ID:
 
@@ -240,7 +263,7 @@ Other values are `full`, `empty`, `month` (60 days of food and weight), `many` (
 cp -n ios/Config/Local.example.xcconfig ios/Config/Local.xcconfig
 ```
 
-The file is ignored by git. With a free Apple ID the app has to be run from Xcode again every 7 days; the diary is kept. Step-by-step instructions, in Russian: [RUN_ON_IPHONE.md](docs/RUN_ON_IPHONE.md).
+The file is ignored by git. With a free Apple ID the app has to be run from Xcode again every 7 days; the diary is kept. Step-by-step instructions, in Russian, including updates and restoring a backup: [RUN_ON_IPHONE.md](docs/RUN_ON_IPHONE.md).
 
 **Recognition.** Create a free key in [Google AI Studio](https://aistudio.google.com/apikey) and enter it in the app's settings. Never put it in a file in this repository.
 
@@ -248,11 +271,11 @@ The file is ignored by git. With a free Apple ID the app has to be run from Xcod
 
 | Command | What it does | Tests |
 |---|---|---:|
-| `make check` | Formatting and logic, on the Mac, in seconds | 240 |
-| `make ios-check` | App and database, in the simulator | 105 |
-| `make ui-check` | Whole screens and an accessibility audit, in the simulator, about 15 minutes | 28 |
+| `make check` | Formatting and logic, on the Mac, in seconds | 260 |
+| `make ios-check` | App and database, in the simulator | 126 |
+| `make ui-check` | Whole screens and an accessibility audit, in the simulator, about 15 minutes | 33 |
 
-Tests never call Gemini or Open Food Facts. One UI test exports the diary through the real Files dialog, opens an empty database, imports the file and compares the totals.
+Tests never call Gemini or Open Food Facts. One app test opens a diary file written by the first database version, so an update that can no longer read old data fails the tests. Another suite goes through the offline table in [ARCHITECTURE.md](docs/ARCHITECTURE.md) row by row. One UI test exports the diary through the real Files dialog, opens an empty database, imports the file and compares the totals.
 
 `make eval` measures recognition quality on your own photos. It uses the real Gemini API and spends your daily limit, so run it only on purpose.
 
@@ -266,8 +289,9 @@ Tests never call Gemini or Open Food Facts. One UI test exports the diary throug
 | 3 | Today screen, settings, export and import | ✅ Done |
 | 4 | Adding food: camera, label, barcode, text, manual | ✅ Done |
 | 5 | Month calendar and weight chart | ✅ Done |
-| **6** | **Animations and accessibility** | **✅ Done, project is here** |
-| 7 | Offline photo queue, version 1 release | ⏭️ Next |
+| 6 | Animations and accessibility | ✅ Done |
+| **7** | **Offline photo queue, version 1.0.0** | **✅ Done, project is here** |
+| – | Checks on a real iPhone | ⏭️ Next |
 
 Version 2 is a possible FastAPI backend with sync. It is only a design for now, kept in [docs/v2](docs/v2/).
 
