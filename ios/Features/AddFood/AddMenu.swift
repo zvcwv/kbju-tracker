@@ -39,6 +39,8 @@ struct AddMenu: View {
                 .accessibilityLabel(isOpen ? "Закрыть меню" : "Добавить еду")
             }
         }
+        // Жест «назад» в VoiceOver закрывает меню.
+        .accessibilityAction(.escape) { if isOpen { toggle() } }
     }
 
     private func toggle() {

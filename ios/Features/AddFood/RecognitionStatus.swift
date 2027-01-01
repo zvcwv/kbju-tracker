@@ -7,6 +7,19 @@ struct RecognitionStatus: View {
     let openSettings: () -> Void
 
     var body: some View {
+        content
+            .onChange(of: state) { _, state in
+                // Экран почти не меняется, поэтому для VoiceOver это надо сказать.
+                switch state {
+                case .idle: break
+                case .running: AccessibilityNotification.Announcement("Распознаю").post()
+                case .failed(let failure):
+                    AccessibilityNotification.Announcement(failure.text).post()
+                }
+            }
+    }
+
+    @ViewBuilder private var content: some View {
         switch state {
         case .idle:
             EmptyView()

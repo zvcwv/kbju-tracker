@@ -12,6 +12,7 @@ struct TodayView: View {
     @State private var isSaved = false
     @Namespace private var space
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(_ dependencies: Dependencies, day: DayKey? = nil) {
@@ -37,6 +38,8 @@ struct TodayView: View {
                     recent: store.recent,
                     space: space, tapRing: store.tapRing, open: open, delete: delete
                 )
+                // Пока меню раскрыто, VoiceOver не должен уходить под него.
+                .accessibilityHidden(isMenuOpen)
                 .overlay { menuBackdrop }
                 .overlay(alignment: .bottomTrailing) {
                     AddMenu(isOpen: $isMenuOpen, open: open)
@@ -126,6 +129,11 @@ struct TodayView: View {
             .padding(.trailing, 60 + 2 * Theme.spacing)
             .padding(.bottom, 20)
             .task(id: entry.id) {
+                AccessibilityNotification.Announcement(
+                    "Удалено: \(entry.name). Внизу есть кнопка «Вернуть»"
+                ).post()
+                // На слух кнопку за 8 секунд не найти: с VoiceOver она остаётся.
+                guard !isVoiceOverOn else { return }
                 try? await Task.sleep(for: .seconds(8))
                 guard !Task.isCancelled else { return }
                 withAnimation(change) { store.forgetDeleted() }
@@ -355,6 +363,8 @@ private struct MealCard: View {
                     EntryRow(entry: entry).contentShape(.rect)
                 }
                 .buttonStyle(.plain)
+                .accessibilityHint("Открывает запись")
+                .accessibilityAction(named: "Удалить") { delete(entry.id) }
                 .contextMenu {
                     Button("Изменить", systemImage: "pencil") { open(.entry(entry)) }
                     Button("Удалить", systemImage: "trash", role: .destructive) {
