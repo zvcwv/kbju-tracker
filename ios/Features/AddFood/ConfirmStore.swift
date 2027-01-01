@@ -12,10 +12,13 @@ final class ConfirmStore {
 
     private let diary: any DiaryStore
 
-    init(_ foods: [FoodSuggestion], _ dependencies: Dependencies) {
+    /// `day`: прошлый день, за который записывают еду. `nil`: сегодня.
+    init(_ foods: [FoodSuggestion], _ dependencies: Dependencies, day: DayKey? = nil) {
         let now = dependencies.now()
+        let timeZone = dependencies.timeZone()
         draft = MealDraft(
-            foods, meal: .suggested(at: now, timeZone: dependencies.timeZone()), eatenAt: now)
+            foods, meal: .suggested(at: now, timeZone: timeZone),
+            eatenAt: day?.moment(at: now, timeZone: timeZone) ?? now)
         entry = nil
         diary = dependencies.diary
     }

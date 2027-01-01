@@ -50,4 +50,22 @@ struct ConfirmStoreTests {
             per100: Per100(kcal: 130, proteinG: 3, carbsG: 28, fatG: 1), unit: .g,
             source: .aiEstimate, origin: .text)
     }
+
+    /// Забыл записать вчерашний ужин.
+    @Test func foodForAPastDayGoesToThatDay() throws {
+        let dependencies = try demoDependencies()
+        let yesterday = dependencies.today.adding(days: -1)
+        let food = FoodSuggestion(
+            name: "Рис", nameKo: nil, grams: 200,
+            per100: Per100(kcal: 130, proteinG: 3, carbsG: 28, fatG: 0), unit: .g,
+            source: .manual, origin: .manual)
+        let flow = AddFlow(.food(food), dependencies, day: yesterday)
+
+        let store = try #require(flow.confirm)
+        #expect(store.draft.meal == .dinner)
+        #expect(store.save())
+
+        #expect(try dependencies.diary.day(yesterday).entries.map(\.name) == ["Рис"])
+        #expect(try dependencies.diary.day(dependencies.today).entries.isEmpty)
+    }
 }

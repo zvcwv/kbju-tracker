@@ -25,16 +25,19 @@ final class AddFlow {
 
     let start: AddStart
     let dependencies: Dependencies
+    /// Прошлый день, в который добавляют еду. `nil`: сегодня.
+    private let day: DayKey?
     var path: [Step] = []
     private(set) var confirm: ConfirmStore?
 
     private var work: Task<Void, Never>?
 
-    init(_ start: AddStart, _ dependencies: Dependencies) {
+    init(_ start: AddStart, _ dependencies: Dependencies, day: DayKey? = nil) {
+        self.day = day
         self.start = start
         self.dependencies = dependencies
         switch start {
-        case .food(let food): confirm = ConfirmStore([food], dependencies)
+        case .food(let food): confirm = ConfirmStore([food], dependencies, day: day)
         case .entry(let entry): confirm = ConfirmStore(entry, dependencies)
         case .photo, .label, .barcode, .text: break
         }
@@ -43,7 +46,7 @@ final class AddFlow {
     /// Показывает найденное на экране подтверждения.
     func review(_ foods: [FoodSuggestion]) {
         guard path.last != .confirm else { return }
-        confirm = ConfirmStore(foods, dependencies)
+        confirm = ConfirmStore(foods, dependencies, day: day)
         path.append(.confirm)
     }
 
@@ -65,7 +68,7 @@ final class AddFlow {
         guard isShowing(target) else { return }
         switch target {
         case .manual:
-            confirm = ConfirmStore([], dependencies)
+            confirm = ConfirmStore([], dependencies, day: day)
             confirm?.draft.add(values)
             path.append(.confirm)
         case .newDish:

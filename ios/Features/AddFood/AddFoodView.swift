@@ -7,8 +7,11 @@ struct AddFoodView: View {
     @Environment(\.dismiss) private var dismiss
     private let delete: (UUID) -> Void
 
-    init(_ start: AddStart, _ dependencies: Dependencies, delete: @escaping (UUID) -> Void) {
-        _flow = State(initialValue: AddFlow(start, dependencies))
+    init(
+        _ start: AddStart, _ dependencies: Dependencies, day: DayKey? = nil,
+        delete: @escaping (UUID) -> Void
+    ) {
+        _flow = State(initialValue: AddFlow(start, dependencies, day: day))
         self.delete = delete
     }
 
