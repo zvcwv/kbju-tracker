@@ -4,6 +4,7 @@ import SwiftUI
 struct MonthView: View {
     private let dependencies: Dependencies
     @State private var store: MonthStore
+    @Namespace private var space
     @Environment(\.scenePhase) private var scenePhase
 
     init(_ dependencies: Dependencies) {
@@ -20,6 +21,7 @@ struct MonthView: View {
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: DayKey.self) { day in
                     TodayView(dependencies, day: day == dependencies.today ? nil : day)
+                        .zoomTransition(from: day, in: space)
                 }
                 .onAppear(perform: store.load)
                 .onChange(of: scenePhase) { _, phase in
@@ -71,7 +73,7 @@ struct MonthView: View {
                 arrow("Следующий месяц", "chevron.right", store.showNext)
                     .disabled(!store.canShowNext)
             }
-            CalendarGrid(summary: summary, today: store.today, canOpen: store.canOpen)
+            CalendarGrid(summary: summary, today: store.today, canOpen: store.canOpen, space: space)
         }
         .card()
     }

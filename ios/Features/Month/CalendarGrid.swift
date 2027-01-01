@@ -6,6 +6,8 @@ struct CalendarGrid: View {
     let summary: MonthSummary
     let today: DayKey
     let canOpen: (MonthSummary.Day) -> Bool
+    /// День вырастает из своих колец и возвращается в них.
+    let space: Namespace.ID
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
     private let weekdays = ["пн", "вт", "ср", "чт", "пт", "сб", "вс"]
@@ -21,7 +23,8 @@ struct CalendarGrid: View {
             }
             ForEach(summary.days) { day in
                 NavigationLink(value: day.day) {
-                    DayCell(day: day, isToday: day.day == today, isFuture: !canOpen(day))
+                    DayCell(
+                        day: day, isToday: day.day == today, isFuture: !canOpen(day), space: space)
                 }
                 .buttonStyle(.plain)
                 .disabled(!canOpen(day))
@@ -37,6 +40,7 @@ private struct DayCell: View {
     let day: MonthSummary.Day
     let isToday: Bool
     let isFuture: Bool
+    let space: Namespace.ID
 
     var body: some View {
         VStack(spacing: 4) {
@@ -54,6 +58,7 @@ private struct DayCell: View {
                 isComplete: day.isGoalReached
             )
             .frame(maxWidth: 36)
+            .matchedTransitionSource(id: day.day, in: space)
             // В будущем колец ещё нет, но место под них остаётся.
             .opacity(isFuture ? 0 : 1)
         }
