@@ -11,7 +11,7 @@ struct TodayStoreTests {
     private func todayStore(_ diary: LocalDiaryStore) -> TodayStore {
         TodayStore(
             diary: diary, history: diary,
-            today: { [clock] in DayKey(date: clock.now, timeZone: clock.timeZone) })
+            day: { [clock] in DayKey(date: clock.now, timeZone: clock.timeZone) })
     }
 
     @Test func showsTodayFromDatabase() throws {

@@ -1,19 +1,25 @@
 import KBJUCore
 import SwiftUI
 
+/// День дневника: сегодняшний или прошлый, открытый из календаря.
 struct TodayView: View {
     private let dependencies: Dependencies
+    /// `nil`: сегодня. После полуночи это уже другая дата, поэтому её тут не запоминаем.
+    private let day: DayKey?
     @State private var store: TodayStore
     @State private var start: AddStart?
     @State private var isMenuOpen = false
     @Environment(\.scenePhase) private var scenePhase
 
-    init(_ dependencies: Dependencies) {
+    init(_ dependencies: Dependencies, day: DayKey? = nil) {
         self.dependencies = dependencies
+        self.day = day
         _store = State(
             initialValue: TodayStore(
                 diary: dependencies.diary, history: dependencies.history,
-                today: { dependencies.today }))
+                // «Ещё 800 ккал» о прошлом дне уже не совет.
+                center: day == nil ? .remaining : .eaten,
+                day: { day ?? dependencies.today }))
     }
 
     var body: some View {
@@ -24,7 +30,8 @@ struct TodayView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             case .loaded(let summary):
                 TodayContent(
-                    summary: summary, center: store.center, recent: store.recent,
+                    summary: summary, isToday: day == nil, center: store.center,
+                    recent: store.recent,
                     tapRing: store.tapRing, open: { start = $0 }, delete: store.delete
                 )
                 .overlay { menuBackdrop }
@@ -55,7 +62,7 @@ struct TodayView: View {
             Task { @MainActor in store.load() }
         }
         .sheet(item: $start, onDismiss: store.load) { start in
-            AddFoodView(start, dependencies, delete: store.delete)
+            AddFoodView(start, dependencies, day: day, delete: store.delete)
         }
         .alert(
             "Не получилось",
@@ -102,6 +109,7 @@ struct TodayView: View {
 
 private struct TodayContent: View {
     let summary: DaySummary
+    let isToday: Bool
     let center: RingCenter
     let recent: [FoodSuggestion]
     let tapRing: () -> Void
@@ -156,11 +164,11 @@ private struct TodayContent: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 2) {
-            KineticText("Сегодня")
+            KineticText(isToday ? "Сегодня" : summary.day.title)
                 .font(.system(.largeTitle, design: .rounded, weight: .bold))
                 .foregroundStyle(Theme.ink)
                 .accessibilityAddTraits(.isHeader)
-            Text(summary.day.longTitle)
+            Text(isToday ? summary.day.longTitle : summary.day.weekdayTitle)
                 .font(.subheadline)
                 .foregroundStyle(Theme.inkSoft)
         }
@@ -234,12 +242,19 @@ private struct TodayContent: View {
 
     private var empty: some View {
         VStack(spacing: 8) {
-            KineticText("Что было на завтрак?")
+            KineticText(isToday ? "Что было на завтрак?" : "В этот день записей нет")
                 .font(.system(.title2, design: .rounded, weight: .bold))
                 .foregroundStyle(Theme.ink)
-            Button("Сфотографировать", systemImage: "camera") { open(.photo) }
-                .buttonStyle(.borderedProminent)
-                .buttonBorderShape(.capsule)
+            if isToday {
+                Button("Сфотографировать", systemImage: "camera") { open(.photo) }
+                    .buttonStyle(.borderedProminent)
+                    .buttonBorderShape(.capsule)
+            } else {
+                // Вчерашнюю тарелку уже не снять.
+                Text("Добавь еду кнопкой «+»")
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.inkSoft)
+            }
         }
         .multilineTextAlignment(.center)
         .padding(.vertical, 24)

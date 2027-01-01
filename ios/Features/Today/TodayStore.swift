@@ -12,7 +12,7 @@ final class TodayStore {
     }
 
     private(set) var state = State.loading
-    private(set) var center = RingCenter.remaining
+    private(set) var center: RingCenter
     private(set) var recent: [FoodSuggestion] = []
     /// Только что удалённая запись: её можно вернуть.
     private(set) var deleted: EntryRecord?
@@ -20,20 +20,22 @@ final class TodayStore {
 
     private let diary: any DiaryStore
     private let history: any FoodHistory
-    private let today: () -> DayKey
+    private let day: () -> DayKey
 
     init(
-        diary: any DiaryStore, history: any FoodHistory, today: @escaping () -> DayKey
+        diary: any DiaryStore, history: any FoodHistory, center: RingCenter = .remaining,
+        day: @escaping () -> DayKey
     ) {
+        self.center = center
         self.diary = diary
         self.history = history
-        self.today = today
+        self.day = day
     }
 
     /// Вызывается при каждом показе экрана: могла смениться дата, цель или прийти импорт.
     func load() {
         do {
-            state = .loaded(try diary.day(today()))
+            state = .loaded(try diary.day(day()))
         } catch {
             state = .failed(error.localizedDescription)
         }
