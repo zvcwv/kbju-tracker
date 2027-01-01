@@ -20,6 +20,10 @@
         case nokey
         /// На этикетке не видно, на что указаны цифры.
         case label
+        /// Связи нет.
+        case offline
+        /// В очереди три снимка: готов, ждёт и не распознался.
+        case queue
         /// База не открылась.
         case broken
 
@@ -50,13 +54,22 @@
                 }
             }
 
+            let vision: () -> any FoodVision = { FakeVision(label: label, error: visionError) }
+            let queue = PhotoQueue(
+                store: store,
+                folder: PhotoFolder(.temporaryDirectory.appending(path: UUID().uuidString)),
+                vision: vision, frequentFoods: { [] }, now: { Self.now },
+                timeZone: { Self.timeZone })
+            if self == .queue { try fill(queue) }
+
             // Своё имя у каждого запуска: настройки не переходят из теста в тест.
             let defaults = UserDefaults(suiteName: "demo-\(UUID().uuidString)") ?? .standard
             return Dependencies(
-                diary: store, history: store, journal: store,
+                diary: store, history: store, journal: store, queue: queue,
+                connection: { AsyncStream { $0.yield(visionError != .offline) } },
                 resolver: FoodResolver(memory: store, catalog: FakeCatalog()),
                 secrets: InMemorySecretStore(), settings: AppSettings(defaults),
-                vision: { FakeVision(label: label, error: visionError) },
+                vision: vision,
                 checkKey: { key, _ async throws(VisionError) in
                     if key.contains("bad") { throw .badKey }
                 },
@@ -68,7 +81,29 @@
             switch self {
             case .limit: .dailyLimit(resetsAt: GeminiQuota.nextReset(after: Self.now))
             case .nokey: .noKey
+            case .offline, .queue: .offline
             case .day, .full, .empty, .month, .many, .label, .broken: nil
+            }
+        }
+
+        @MainActor
+        private func fill(_ queue: PhotoQueue) throws {
+            let waiting: [(PendingPhoto.Kind, Decimal?, Double, PendingOutcome?)] = [
+                (.photo, 300, 26, .photo(Analysis(id: UUID(), result: .sample))),
+                (.label, nil, 2, nil),
+                (
+                    .photo, nil, 1,
+                    .stopped(
+                        VisionError.blocked.text(
+                            now: Self.now, timeZone: Self.timeZone))
+                ),
+            ]
+            for (kind, grams, hoursAgo, outcome) in waiting {
+                let photo = PendingPhoto(
+                    id: UUID(), kind: kind, scaleGrams: grams,
+                    eatenAt: Self.now.addingTimeInterval(-hoursAgo * 3600))
+                try queue.add(photo, ImagePreparation.prepare(.samplePlate))
+                queue.keep(outcome, for: photo.id)
             }
         }
 
@@ -84,7 +119,7 @@
         private var drafts: [EntryDraft] {
             switch self {
             case .empty, .nokey, .label, .broken: []
-            case .day, .limit: Self.meals
+            case .day, .limit, .offline, .queue: Self.meals
             case .month: Self.twoMonths
             case .many: Self.manyEntries
             case .full:

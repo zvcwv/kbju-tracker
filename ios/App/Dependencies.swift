@@ -10,6 +10,10 @@ struct Dependencies {
     let diary: any DiaryStore
     let history: any FoodHistory
     let journal: any AnalysisJournal
+    /// Снимки, которые ждут связи.
+    var queue: PhotoQueue
+    /// Есть ли связь: сейчас и при каждой перемене.
+    let connection: () -> AsyncStream<Bool>
     var resolver: FoodResolver
     let secrets: any SecretStore
     let settings: AppSettings
@@ -29,6 +33,11 @@ struct Dependencies {
 extension Dependencies {
     /// Файл дневника. Не менять: по новому адресу приложение увидит пустой дневник.
     static let databaseURL = URL.applicationSupportDirectory.appending(path: "Diary/diary.store")
+
+    /// Папка снимков из очереди, рядом с базой.
+    static func photosURL(nextTo databaseURL: URL) -> URL {
+        databaseURL.deletingLastPathComponent().appending(path: "Photos")
+    }
 
     /// Настоящие части. Бросает ошибку, если база не открылась. Файл при этом не трогает.
     static func live(databaseURL: URL = databaseURL, bundle: Bundle = .main) throws -> Dependencies
@@ -58,13 +67,21 @@ extension Dependencies {
                 })
         }
 
+        let currentVision: () -> any FoodVision = { vision(settings.model) }
+
         return Dependencies(
             diary: store, history: store, journal: store,
+            queue: PhotoQueue(
+                store: store, folder: PhotoFolder(photosURL(nextTo: databaseURL)),
+                vision: currentVision,
+                frequentFoods: { (try? store.frequentFoods(limit: 15)) ?? [] },
+                now: now, timeZone: timeZone),
+            connection: Connection.changes,
             resolver: FoodResolver(
                 memory: store,
                 catalog: OpenFoodFacts(appVersion: info.version, contact: info.contact)),
             secrets: secrets, settings: settings,
-            vision: { vision(settings.model) },
+            vision: currentVision,
             checkKey: { key, model async throws(VisionError) in
                 try await vision(model).checkKey(key)
             },

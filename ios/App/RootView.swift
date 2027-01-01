@@ -3,6 +3,7 @@ import SwiftUI
 /// Вкладки приложения.
 struct RootView: View {
     let dependencies: Dependencies
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         TabView {
@@ -15,6 +16,15 @@ struct RootView: View {
             Tab("Настройки", systemImage: "gearshape") {
                 SettingsView(dependencies)
             }
+        }
+        .task {
+            for await isOnline in dependencies.connection() where isOnline {
+                await dependencies.queue.run()
+            }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            // Связь могла вернуться, а лимит обновиться, пока приложение спало.
+            if phase == .active { Task { await dependencies.queue.run() } }
         }
     }
 }

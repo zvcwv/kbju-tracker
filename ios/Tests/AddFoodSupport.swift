@@ -10,6 +10,13 @@ func demoDependencies(
 ) throws -> Dependencies {
     var result = try demo.dependencies()
     result.vision = { vision }
+    if let store = result.diary as? LocalDiaryStore {
+        let (now, timeZone) = (result.now, result.timeZone)
+        result.queue = PhotoQueue(
+            store: store,
+            folder: PhotoFolder(.temporaryDirectory.appending(path: UUID().uuidString)),
+            vision: { vision }, frequentFoods: { [] }, now: now, timeZone: timeZone)
+    }
     if let catalog, let store = result.diary as? LocalDiaryStore {
         result.resolver = FoodResolver(memory: store, catalog: catalog)
     }

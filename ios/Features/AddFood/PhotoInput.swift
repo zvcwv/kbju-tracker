@@ -49,7 +49,7 @@ struct PhotoInput: View {
                     Label("Из галереи", systemImage: "photo")
                 }
                 #if targetEnvironment(simulator)
-                    Button("Пример") { onPhoto(.samplePhoto) }
+                    Button("Пример") { onPhoto(.samplePlate) }
                 #endif
             }
             .buttonStyle(.bordered)
@@ -82,20 +82,3 @@ struct PhotoInput: View {
         }
     }
 }
-
-#if targetEnvironment(simulator)
-    extension Data {
-        /// Нарисованная тарелка: камеры в симуляторе нет, а экран проверять надо.
-        @MainActor fileprivate static var samplePhoto: Data {
-            let size = CGSize(width: 900, height: 700)
-            return UIGraphicsImageRenderer(size: size).jpegData(withCompressionQuality: 0.8) {
-                UIColor.brown.setFill()
-                $0.fill(CGRect(origin: .zero, size: size))
-                UIColor.white.setFill()
-                $0.cgContext.fillEllipse(in: CGRect(x: 150, y: 50, width: 600, height: 600))
-                UIColor.systemYellow.setFill()
-                $0.cgContext.fillEllipse(in: CGRect(x: 280, y: 180, width: 340, height: 340))
-            }
-        }
-    }
-#endif
